@@ -26,7 +26,7 @@ This guide starts with simple profiles and progressively introduces the overlay 
    - [Basics Overlay](#basics-overlay)
    - [Array Section Overlays](#array-section-overlays-work-education-projects)
    - [Skills Overlay](#skills-overlay)
-8. [One Dataset, N Applications — A Worked Example](#one-dataset-n-applications--a-worked-example)
+8. [One Dataset, N Applications: A Worked Example](#one-dataset-n-applications-a-worked-example)
 9. [Full Annotated Example](#full-annotated-example)
 
 ---
@@ -55,7 +55,7 @@ uv run cvloom build --profile example-job   # builds profiles/example-job.yaml
 Profiles live in `profiles/*.yaml`. The only required key is `template`.
 
 ```yaml
-# profiles/general.yaml — the simplest useful profile
+# profiles/general.yaml: the simplest useful profile
 template: cv/ats-clean
 output_filename: cv
 sections:
@@ -73,16 +73,16 @@ sections:
 
 | Key                 | Required | Default                                 | Description                                                           |
 |---------------------|----------|-----------------------------------------|-----------------------------------------------------------------------|
-| `template`          | Yes      | —                                       | Template path (e.g. `cv/ats-clean`)                                  |
+| `template`          | Yes      | none                                       | Template path (e.g. `cv/ats-clean`)                                  |
 | `output_filename`   | No       | Profile name                            | Base name for output files (`.html`, `.pdf`)                          |
 | `pdf_filename_format` | No     | `{first}_{last}_Resume_{profile}.pdf`   | Override the PDF filename. `{first}`/`{last}`/`{name}` come from the contact name; `{profile}` is the profile name |
 | `sections`          | No       | All `true`                              | Toggle sections on or off                                             |
-| `select`            | No       | —                                       | Per-section content selection (see below)                             |
+| `select`            | No       | none                                       | Per-section content selection (see below)                             |
 | `section_order`     | No       | `[work, skills, education, projects, publications, certifications, awards, languages]` | Override the rendering order of sections |
-| `section_titles`    | No       | The project locale's wording            | Rename section headings (text only — see below)                        |
+| `section_titles`    | No       | The project locale's wording            | Rename section headings (text only; see below)                        |
 | `show_durations`    | No       | `false`                                 | Write how long each role lasted after its work date range (see below)  |
-| `job_context`       | No       | —                                       | Metadata passed to cover letter templates and AI commands             |
-| `overlays`          | No       | —                                       | Per-job data patches (see below)                                      |
+| `job_context`       | No       | none                                       | Metadata passed to cover letter templates and AI commands             |
+| `overlays`          | No       | none                                       | Per-job data patches (see below)                                      |
 
 ---
 
@@ -103,7 +103,7 @@ select:
     exclude_categories: [Design]
 ```
 
-**Selection is per-section and opt-in.** A section you do not name is untouched —
+**Selection is per-section and opt-in.** A section you do not name is untouched:
 in the example above, `education`, `publications`, `certifications`, `awards` and
 `languages` all keep every entry. This is what lets you narrow one section without
 disturbing the rest.
@@ -124,7 +124,7 @@ For `skills`, which is keyed on `category` rather than `tags`:
 ### Untagged entries do not match
 
 **An entry with no tags does not match a `tags` list.** An include list is a query,
-and untagged content answers no query — the same way filtering issues by label
+and untagged content answers no query: the same way filtering issues by label
 does not surface unlabelled ones. This holds uniformly for every section.
 
 The trap is adding a new entry and forgetting to tag it: it disappears from every
@@ -135,12 +135,12 @@ Warning: select.work: dropped 1 entry that carries no tags.
          Tag them to keep them in this profile.
 ```
 
-Take that warning seriously — it usually means your newest role is missing from
+Take that warning seriously: it usually means your newest role is missing from
 the CV you are about to send.
 
 ### Why tags have no exclusion, but categories do
 
-Tags work best as a **one-dimensional classification** — one axis, such as
+Tags work best as a **one-dimensional classification**: one axis, such as
 practice area (`backend`, `data`, `academic`). Keep them to that axis and an
 allow-list expresses everything you need. Mixing in a second dimension
 (seniority, employer, career phase) is what makes filtering awkward, because no
@@ -172,7 +172,7 @@ list rather than on your most recent role.
 
 ## Section Headings
 
-`section_titles` renames any section heading. **Text only** — styling stays in the
+`section_titles` renames any section heading. **Text only**: styling stays in the
 template, so this is safe to set on any of them.
 
 ```yaml
@@ -183,13 +183,13 @@ section_titles:
   professional_development: "Continuing Education"
 ```
 
-A key you leave out gets the wording from your project's locale pack — `Experience`,
+A key you leave out gets the wording from your project's locale pack: `Experience`,
 `Skills`, `Education` in `en`, set by `locale:` in `cvloom.yaml` (see
 [Locales](locales.md)). Three sources decide a heading, narrowest winning:
 
-1. **`section_titles` in this profile** — yours, per output variant. The only mechanism.
-2. **The locale pack** — one flat default per key, in the project's language.
-3. **A template suggestion** — wording a design reads better with, such as
+1. **`section_titles` in this profile**: yours, per output variant. The only mechanism.
+2. **The locale pack**: one flat default per key, in the project's language.
+3. **A template suggestion**: wording a design reads better with, such as
    `cv/executive-dark`'s "Core Competencies" or `cv/academic`'s "Positions Held". These
    are *not* applied automatically. `cvloom list-templates` prints each one as a
    `section_titles:` block to paste here if you want it.
@@ -197,13 +197,13 @@ A key you leave out gets the wording from your project's locale pack — `Experi
 | Key | Renames |
 |---|---|
 | `work` `education` `projects` `publications` `awards` `languages` `skills` | The matching section heading |
-| `certifications` | The credentials group — entries with `type: certification` or `license` |
-| `professional_development` | The coursework group — entries with `type: course` or `micro-credential` |
+| `certifications` | The credentials group: entries with `type: certification` or `license` |
+| `professional_development` | The coursework group: entries with `type: course` or `micro-credential` |
 | `summary` | The heading over `basics.summary`. Several templates suggest their own wording for it ("About", "Executive Summary", "Research Interests") |
 | `contact` | The sidebar contact heading (`cv/sidebar-compact` only) |
 
 `certifications` takes two keys because the section renders as two headed groups, split
-by each entry's `type` — see
+by each entry's `type`; see
 [Credentials vs coursework](../user/user-guide.md#credentials-vs-coursework).
 
 The overrides follow the content out of the HTML and PDF into the **Markdown and DOCX
@@ -233,19 +233,19 @@ Acme Corp | 2021-03 - Present (5 years 6 months)
 ```
 
 Off unless you ask, so upgrading cvloom never changes a document that was building
-fine. Work entries only — a degree's length is standard and a side project's is not
+fine. Work entries only: a degree's length is standard and a side project's is not
 the claim you are making, so education and projects keep the plain range.
 
 **Months are counted inclusively and capped at the current month.** March to May is
 three months in the role, not two elapsed. A role with no `end_date` counts to *this*
-month, so the figure is right every time you rebuild without you touching the data —
+month, so the figure is right every time you rebuild without you touching the data,
 which is the main reason to [omit `end_date` for a current role](locales.md#ongoing-is-bidirectional)
 rather than typing the word yourself. A bare year that is the current year, or an
 `end_date` mistyped into the future, is capped the same way rather than claiming
 months that have not happened.
 
 The wording comes from your project's locale pack, so an `es` project reads
-`(5 años 6 meses)` — see [Locales](locales.md#the-document-pack).
+`(5 años 6 meses)`; see [Locales](locales.md#the-document-pack).
 
 Dates are free strings in the schema, so `summer 2021` is legal data that no
 arithmetic can read. Such an entry keeps its plain range and the build says which
@@ -255,7 +255,7 @@ one:
 Warning: work[0] (Acme Corp): no duration shown — 'summer 2021' is not YYYY or YYYY-MM.
 ```
 
-The rest of the document is unaffected — a date cvloom cannot count is a warning,
+The rest of the document is unaffected: a date cvloom cannot count is a warning,
 never a build failure.
 
 ---
@@ -276,7 +276,7 @@ job_context:
 ```
 
 Two further keys, `greeting` and `closing`, override the letter furniture the
-project's locale pack supplies by default — the case they exist for is a language
+project's locale pack supplies by default. The case they exist for is a language
 whose salutation agrees with the addressee, such as Spanish's `Estimado` /
 `Estimada`. See [Locales](locales.md#cover-letter-furniture-two-sources-narrowest-wins).
 
@@ -286,7 +286,7 @@ whose salutation agrees with the addressee, such as Spanish's `Estimado` /
 
 Overlays are the core customization mechanism. They patch your base data at build time,
 letting you tailor content for a specific job without duplicating YAML files. Overlays
-are applied after selection, but before rendering — so they only ever see the entries
+are applied after selection, but before rendering, so they only ever see the entries
 that survived `select`.
 
 All overlays live under the `overlays` key in a profile:
@@ -308,7 +308,7 @@ value from `data/basics.yaml`.
 ```yaml
 overlays:
   basics:
-    headline: "Backend Engineer — Python & Distributed Systems"
+    headline: "Backend Engineer, Python & Distributed Systems"
     summary: >
       Tailored summary emphasizing backend and systems experience
       for this specific role.
@@ -376,7 +376,7 @@ The overlay `highlights` block supports these options:
 | `replace` | map of ID to text | Replace the text of specific highlights by ID      |
 | `append`  | list of strings | Add new highlights to the end                        |
 
-**Mode: `pick`** — keep only highlights whose `id` is in `items`:
+**Mode: `pick`**: keep only highlights whose `id` is in `items`:
 
 ```yaml
 overlays:
@@ -387,7 +387,7 @@ overlays:
         items: [kafka-pipeline, api-redesign]
 ```
 
-**Mode: `exclude`** — remove highlights whose `id` is in `items`, keep the rest:
+**Mode: `exclude`**: remove highlights whose `id` is in `items`, keep the rest:
 
 ```yaml
 overlays:
@@ -398,7 +398,7 @@ overlays:
         items: [legacy-migration]
 ```
 
-**Mode: `all`** (default) — keep every highlight. Useful when you only want to
+**Mode: `all`** (default): keep every highlight. Useful when you only want to
 `replace` or `append`:
 
 ```yaml
@@ -419,7 +419,7 @@ text, then append new items.
 ### Skills Overlay
 
 The skills overlay removes individual items within a category. Choosing *which
-categories appear* is selection, not patching — that lives in
+categories appear* is selection, not patching: that lives in
 [`select.skills`](#selecting-content).
 
 Use `category_overrides` to remove specific items while keeping the category:
@@ -441,10 +441,10 @@ matches against the item name in either case.
 
 ---
 
-## One Dataset, N Applications — A Worked Example
+## One Dataset, N Applications: A Worked Example
 
 This is the idea cvloom is built around: **write each fact about your career once, then
-produce any number of tailored CVs from it — deterministically, and diffable.** No
+produce any number of tailored CVs from it, deterministically, and diffable.** No
 copy-pasted `resume_backend_final_v2.docx` files drifting out of sync.
 
 ### The single source of truth
@@ -480,9 +480,9 @@ You maintain one work entry. Each highlight has a stable `id` so overlays can ad
   items: [Kafka, dbt, Snowflake, Airflow]
 ```
 
-### Two applications, two profiles — same data
+### Two applications, two profiles, same data
 
-**Application A — a backend role.** Emphasize the API and streaming work; show backend skills:
+**Application A: a backend role.** Emphasize the API and streaming work; show backend skills:
 
 ```yaml
 # profiles/backend-role.yaml
@@ -494,7 +494,7 @@ select:
     categories: [Languages, Backend]
 overlays:
   basics:
-    headline: "Senior Backend Engineer — Python & APIs"
+    headline: "Senior Backend Engineer, Python & APIs"
   work:
     - match: { company: DataCo }
       title: "Senior Backend Engineer"
@@ -503,8 +503,8 @@ overlays:
         items: [api, kafka, mentoring]   # the 'dbt' bullet is dropped
 ```
 
-**Application B — an analytics-engineering role.** Emphasize the warehouse and dbt work;
-show data skills — *from the exact same base data*:
+**Application B: an analytics-engineering role.** Emphasize the warehouse and dbt work;
+show data skills, *from the exact same base data*:
 
 ```yaml
 # profiles/data-role.yaml
@@ -516,7 +516,7 @@ select:
     categories: [Languages, Data]
 overlays:
   basics:
-    headline: "Analytics Engineer — dbt & Warehousing"
+    headline: "Analytics Engineer, dbt & Warehousing"
   work:
     - match: { company: DataCo }
       title: "Analytics Engineer"
@@ -527,7 +527,7 @@ overlays:
 
 The `kafka` and `mentoring` bullets appear in both; `api` is backend-only; `dbt` is
 data-only. Neither profile copies a single line of your base data. (The example shows only
-the files that change — you also need your usual `data/basics.yaml` and
+the files that change; you also need your usual `data/basics.yaml` and
 `data/education.yaml`.)
 
 ### Build both
@@ -541,15 +541,15 @@ The two CVs now carry different work bullets from the same source:
 
 | Bullet | `backend-cv` | `data-cv` |
 |---|:---:|:---:|
-| `api` — FastAPI billing service | ✓ | — |
-| `kafka` — streaming pipeline | ✓ | ✓ |
-| `dbt` — warehouse marts | — | ✓ |
-| `mentoring` — code-review guild | ✓ | ✓ |
+| `api`: FastAPI billing service | ✓ | ✗ |
+| `kafka`: streaming pipeline | ✓ | ✓ |
+| `dbt`: warehouse marts | ✗ | ✓ |
+| `mentoring`: code-review guild | ✓ | ✓ |
 
 ### The tailoring is reviewable and diffable
 
 Because tailoring is *declarative config*, not hand-editing, it is reviewable two ways.
-First, the profiles themselves diff cleanly in git — a reviewer sees exactly which bullets
+First, the profiles themselves diff cleanly in git: a reviewer sees exactly which bullets
 and skill categories each application selected. Second, `cvloom diff` gives a quick
 content-size comparison of the two resolved profiles:
 
@@ -563,12 +563,12 @@ Highlights: 4 vs 4
 ```
 
 (Both variants keep the same DataCo entry and the same sections, so they are the same size;
-the *difference is which bullets and skills each one selected* — visible in the table above
+the *difference is which bullets and skills each one selected*, visible in the table above
 and in the rendered output.)
 
 ### Why this matters
 
-Update a fact **once** — say the Kafka pipeline now handles 5M events/day — in
+Update a fact **once** (say the Kafka pipeline now handles 5M events/day) in
 `data/work.yaml`, and **every** profile that includes that bullet updates on the next build.
 There is no find-and-replace across a folder of Word documents, and no risk that your
 "backend" CV quietly disagrees with your "data" CV about what you actually did. One dataset,
@@ -601,7 +601,7 @@ sections:
 
 # ── Section ordering ───────────────────────────────────────────────
 # Promote projects above education for a role where the shipped work is the pitch.
-# Work stays first — see "Section Ordering" for why skills does not lead.
+# Work stays first; see "Section Ordering" for why skills does not lead.
 section_order: [work, skills, projects, education]
 
 # ── Content selection ──────────────────────────────────────────────
@@ -666,7 +666,7 @@ uv run cvloom build --profile stripe-infra
 ```
 
 That uses your real contact data from `private/contact.yaml`. To build a public
-version with placeholder contact data instead:
+version without your email and phone:
 
 ```bash
 uv run cvloom build --profile stripe-infra --public --skip-pdf

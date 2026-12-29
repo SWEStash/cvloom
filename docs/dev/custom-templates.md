@@ -2,7 +2,10 @@
 
 [Back to README](../../README.md)
 
-cvloom's templates are Jinja2 HTML files that extend a shared base. You can create custom templates in your project directory — they are automatically discovered and take priority over built-in templates.
+cvloom's templates are Jinja2 HTML files that extend a shared base. This guide covers writing one of your own.
+
+> **You need a checkout of cvloom.** The CLI loads templates only from the installed package. It
+> does not read the `templates/` directory `cvloom init` creates in your project.
 
 ---
 
@@ -26,20 +29,30 @@ cvloom's templates are Jinja2 HTML files that extend a shared base. You can crea
 
 ## How Template Discovery Works
 
-cvloom looks for templates in two locations, in order:
+cvloom loads templates from one directory: `cvloom/templates/` inside the package. A template at
+`cvloom/templates/cv/my-template.html.j2` is called `cv/my-template`.
 
-1. **`templates/` in your project directory** (user overrides and additions)
-2. **`cvloom/templates/` in the installed package** (built-in templates)
+To add your own, clone the repository and install the tool from the clone in editable mode:
 
-If a template named `cv/my-template` exists in your project's `templates/cv/my-template.html.j2`, it is used instead of any built-in template with the same path.
+```bash
+git clone https://github.com/SWEStash/cvloom
+cd cvloom
+uv tool install --editable .
+```
 
-To use your custom template, set it in a profile:
+Save your template as `cvloom/templates/cv/my-template.html.j2`, then check that cvloom sees it:
+
+```bash
+cvloom list-templates      # cv/my-template appears, rated "unrated"
+```
+
+Use it from any project, in a profile:
 
 ```yaml
 template: cv/my-template
 ```
 
-Or override at build time:
+Or at build time:
 
 ```bash
 cvloom build --template cv/my-template
@@ -55,7 +68,7 @@ All CV templates extend `base.html.j2` and override specific blocks. A minimal t
 {% extends "base.html.j2" %}
 
 {% block css_vars %}
---accent: #2563eb;
+:root { --accent: #2563eb; }
 {% endblock %}
 
 {% block body %}
@@ -67,10 +80,10 @@ All CV templates extend `base.html.j2` and override specific blocks. A minimal t
 
   {% if show.work %}
   <section id="work">
-    <h2>Experience</h2>
-    {% for entry in data.work %}
+    <h2>{{ section_title("work") }}</h2>
+    {% for entry in work %}
     <div class="entry">
-      <h3>{{ entry.title }} — {{ entry.company }}</h3>
+      <h3>{{ entry.title }}, {{ entry.company }}</h3>
       <span class="dates">{{ entry.start_date | date_range(entry.end_date) }}</span>
       <ul>
         {% for h in entry.highlights %}
@@ -93,10 +106,10 @@ All CV templates extend `base.html.j2` and override specific blocks. A minimal t
 
 | Block | Purpose |
 |---|---|
-| `title` | `<title>` tag content. Default: `{{ contact.name }} — Resume` |
+| `title` | `<title>` tag content. Default: `{{ contact.name }} · Resume` |
 | `head_extra` | Additional `<head>` content (meta tags, etc.) |
 | `fonts` | Font declarations (`<link>` tags for web fonts, or `@font-face`) |
-| `css_vars` | CSS custom property overrides (inserted into `:root {}`) |
+| `css_vars` | CSS custom property overrides. Inserted after the base `:root` rule, so write your own `:root { … }` |
 | `css_extra` | Additional CSS rules |
 | `body` | The main HTML body content |
 
@@ -125,7 +138,7 @@ These variables are available in every template:
 | `section_order` | list | Ordered list of section names to render |
 | `section_titles` | dict | Heading overrides from the profile. Read it through the `section_title` global, not directly |
 | `locale` | LocalePack | The project's locale pack (`html_lang`, `section_titles`, `ongoing`, `duration`, `placeholder_contact`, `cover_letter`, `months`, `date_format`). `base.html.j2` uses `locale.html_lang`; otherwise reach it through `section_title`, `date_range`, `duration` and `cover_letter_text` |
-| `show_durations` | bool | `True` when the profile asked for role durations. Guard the `duration` filter with it — and default it, since `render_template` is public API and a caller may not supply it |
+| `show_durations` | bool | `True` when the profile asked for role durations. Guard the `duration` filter with it, and default it, since `render_template` is public API and a caller may not supply it |
 | `job_context` | dict | From `job_context:` in the profile (`company`, `role`, `hiring_manager`, `notes`, `greeting`, `closing`); keys always present, empty string when unset |
 | `public` | bool | `True` when built with `--public` |
 | `today` | str | Current date, written the way the project's locale writes one |
@@ -134,7 +147,7 @@ These variables are available in every template:
 
 **Education entry fields:** `institution`, `degree`, `field`, `location`, `start_date`, `end_date`, `highlights`
 
-**Skills category fields:** `category` (string), `items` (list of strings or `{name, level}` dicts)
+**Skills category fields:** `category` (string), `items` (list of strings or `{name, level}` dicts). Write `category["items"]`, not `category.items`: Jinja resolves the dotted form to the dict's own `items` method
 
 **Project entry fields:** `name`, `description`, `url`, `start_date`, `end_date`, `highlights`, `tags`
 
@@ -175,20 +188,20 @@ a single date, so a qualification known only by its completion year renders "201
 {# → "2021-03 – Present" or "2018-06 – 2021-02" #}
 
 {{ entry.start_date | date_range(entry.end_date, sep="-") }}
-{# → "2021-03 - Present" — see Separator Convention below #}
+{# → "2021-03 - Present"; see Separator Convention below #}
 ```
 
 ### `duration`
 
 Formats how long a date range covers, for templates that honour `show_durations`.
 Months are counted inclusively and capped at the current month, so an entry with no
-end date — or one carrying the locale's ongoing word — counts to the month you build
+end date (or one carrying the locale's ongoing word) counts to the month you build
 in. The wording comes from the pack's `duration` block, so an `es` project reads
 `(2 años 3 meses)`.
 
 Returns an **empty string** when the span cannot be computed: dates are free strings
 in the schema, so `summer 2020` is legal data that no arithmetic can read, as is a
-range that ends before it starts. Test the result rather than rendering it blind —
+range that ends before it starts. Test the result rather than rendering it blind:
 otherwise those entries get an empty pair of parentheses. `builder.resolve` warns
 about the entry separately, so nothing is silently swallowed.
 
@@ -245,7 +258,7 @@ reader.
 
 Splits `certifications` into its rendered groups, yielding `(title_key, entries)` per
 group. Credentials (`type: certification` / `license`) come first, coursework
-(`type: course` / `micro-credential`) second, and a group with no entries is omitted —
+(`type: course` / `micro-credential`) second, and a group with no entries is omitted,
 so a file of nothing but courses gets an accurate heading rather than one claiming they
 are certifications.
 
@@ -256,7 +269,7 @@ are certifications.
 {% endfor %}
 ```
 
-`title_key` is `"certifications"` or `"professional_development"` — pass it to
+`title_key` is `"certifications"` or `"professional_development"`. Pass it to
 `section_title` so the locale supplies the wording and a profile can rename each group.
 The filter deliberately yields no heading text: that is the thing being overridden.
 
@@ -265,7 +278,7 @@ The filter deliberately yields no heading text: that is the thing being overridd
 ## Section Headings
 
 `section_title(key)` is a Jinja **global**, not a filter. Route **every** heading through
-it — a hardcoded `<h2>Skills</h2>` is neither renameable nor translatable:
+it: a hardcoded `<h2>Skills</h2>` is neither renameable nor translatable:
 
 ```jinja2
 <h2>{{ section_title("skills") }}</h2>
@@ -281,7 +294,7 @@ can decide the wording, narrowest winning:
 | The optional second argument, `section_title(key, "Fallback")` | Your template, for a key no pack carries |
 
 A packaged template passes **no** fallback. If your design reads better with different
-wording — "Core Competencies" rather than "Skills" — that is a *suggestion*, declared in
+wording ("Core Competencies" rather than "Skills"), that is a *suggestion*, declared in
 `cvloom/templates_meta.py` as `TemplateInfo.suggested_titles` and printed by
 `cvloom list-templates` as a `section_titles:` block the user pastes into a profile. Two
 mechanisms competing for one heading is what that split avoids.
@@ -289,18 +302,18 @@ mechanisms competing for one heading is what that split avoids.
 Valid keys are `cvloom.sections.TITLE_KEYS`; the profile schema and every locale pack
 enumerate the same list, so a template asking for a key outside it falls through to your
 fallback and a profile setting one fails validation. Adding a key means adding it in all
-three places — `TITLE_KEYS`, `profile.json`, and `locales/en.yaml`, whose completeness
+three places: `TITLE_KEYS`, `profile.json`, and `locales/en.yaml`, whose completeness
 test enforces exactly that.
 
 Both `section_titles` and `locale` are read off the render context rather than injected as
-callables, so a template renders fine when a caller supplies neither — which matters
+callables, so a template renders fine when a caller supplies neither, which matters
 because `render_template` is public API and is called directly by tests and by the MCP
 server.
 
 **Head sections with `<h2>`.** `tests/test_locale_qa.py` is what stops English creeping
 back into a packaged template. It renders every template under a pseudo-locale that
 brackets every pack-sourced string, and asserts twice: no `cv/*` heading the pack does not
-own, and — across all templates, headed or not — no pack-owned string appearing
+own, and (across all templates, headed or not) no pack-owned string appearing
 unbracketed anywhere in the document body.
 
 The heading half finds headings by extracting `<h2>` elements, because that is what the
@@ -311,7 +324,7 @@ the pack owns that wording. If a design genuinely needs a different element, wid
 
 The second assertion reads `<body>` only: `<head>` and `/* */` CSS comments are copied
 into the file but nobody reads them as the document. Note this means the `<title>` element
-is *not* audited — it is browser and PDF-metadata chrome, and no pack key owns it today.
+is *not* audited: it is browser and PDF-metadata chrome, and no pack key owns it today.
 
 ---
 
@@ -321,7 +334,7 @@ If you are writing a template meant to survive an unknown ATS, join fields with 
 `|` between contact-line fields, `,` between a role and its organisation. Design-led
 templates may use a middot (`·`); the built-in `cv/ats-clean` and `cv/academic` do not,
 because U+00B7 depends on the embedded font subset carrying the glyph while ASCII does not.
-Extraction is not the issue — every separator extracts cleanly from a WeasyPrint PDF.
+Extraction is not the issue: every separator extracts cleanly from a WeasyPrint PDF.
 
 Date ranges are ASCII everywhere. `date_range` defaults `sep` to a hyphen, and every
 built-in template and every export format uses it, so one dash character appears across
@@ -339,8 +352,8 @@ The duration suffix follows the same rule: the parentheses come from the locale 
 `duration.format`, and every shipped pack uses ASCII ones.
 `wl-023` flags non-ASCII dashes left in your own content.
 
-`tests/test_renderer.py` asserts the two ASCII-first templates emit no middot and no en
-dash, and that the four design-led ones still do, so drifting either way fails the suite.
+`tests/test_renderer.py` asserts that no template renders an en or em dash, that the
+two ASCII-first templates emit no middot, and that the four design-led ones still do.
 
 ---
 
@@ -374,7 +387,7 @@ Example:
 ### What base owns, and what you own
 
 `base.html.j2` owns the document skeleton, the design tokens, element-level typography,
-the print setup, and the **cross-cutting correctness rules** — kerning off, pagination,
+the print setup, and the **cross-cutting correctness rules**: kerning off, pagination,
 heading semantics. It reaches your template through element selectors and a small shared
 **role vocabulary**. It does not know your class names, and it must not: a rule keyed on
 one template's class is a guarantee that applies only if base has heard of you.
@@ -383,12 +396,12 @@ Everything visual is yours. You opt into base's guarantees by using the role cla
 
 | Role class | What base guarantees |
 |---|---|
-| `.entry` | `break-inside: avoid` and `orphans`/`widows` of 2 — an entry is not split across a page break |
+| `.entry` | `break-inside: avoid` and `orphans`/`widows` of 2: an entry is not split across a page break |
 | `.entry-title` | Inherited size and bold weight. Put it on an `<h3>`, so the title is a real heading in the PDF structure tree |
 | `ul` inside `.entry` | A bullet painted as part of the item's text, with a hanging indent. A native list marker comes back from most extractors on a line of its own |
 | `.entry-meta`, `.entry-date`, `.entry-location`, `.entry-sep` | One size and family across the meta line; override `.entry-meta`, never the individual fields |
 | `.contact-line` | Anchors inside it inherit the surrounding colour, so a header on an accent background stays legible |
-| `.skill-level*` | The rendering of whatever `skill_level_bar` emits — you call the filter, base draws the bar |
+| `.skill-level*` | The rendering of whatever `skill_level_bar` emits; you call the filter, base draws the bar |
 
 `h2` and `h3` get `break-after: avoid` as elements, so a heading never strands at the
 foot of a page. That is one reason section titles must be real headings.
@@ -400,7 +413,7 @@ entries as timeline nodes and writes:
 <div class="entry timeline-entry">
 ```
 
-`entry` is the role — base protects it from splitting. `timeline-entry` is the skin —
+`entry` is the role: base protects it from splitting. `timeline-entry` is the skin:
 the template styles it and base has never heard of it. Writing only `timeline-entry`
 is what a template did before, and it worked solely because base had been taught that
 name; every *other* template that invented an entry class silently lost its page-break
@@ -414,7 +427,7 @@ packaged templates use, and no packaged template may render a `*-entry` box with
 
 ## Handling Optional Fields
 
-The Jinja2 environment uses `StrictUndefined` — accessing an undefined variable raises an error. Always guard optional fields with `is defined`:
+The Jinja2 environment uses `StrictUndefined`: accessing an undefined variable raises an error. Always guard optional fields with `is defined`:
 
 ```jinja2
 {% if entry.location is defined %}
@@ -437,7 +450,7 @@ The Jinja2 environment uses `StrictUndefined` — accessing an undefined variabl
 A complete minimal CV template:
 
 ```jinja2
-{# templates/cv/minimal.html.j2 #}
+{# cvloom/templates/cv/minimal.html.j2 #}
 {% extends "base.html.j2" %}
 
 {# Load a web font #}
@@ -448,8 +461,10 @@ A complete minimal CV template:
 
 {# Override CSS variables #}
 {% block css_vars %}
---accent: #0f766e;
---font-body: "Inter", Arial, sans-serif;
+:root {
+  --accent: #0f766e;
+  --font-body: "Inter", Arial, sans-serif;
+}
 {% endblock %}
 
 {# Extra CSS for this template #}
@@ -478,7 +493,7 @@ A complete minimal CV template:
 
     {% if section == "work" and show.work %}
     <section>
-      <h2>Experience</h2>
+      <h2>{{ section_title("work") }}</h2>
       {% for entry in work %}
       <div class="entry">
         <h3 class="entry-title">{{ entry.title }}</h3>
@@ -503,11 +518,11 @@ A complete minimal CV template:
 
     {% if section == "skills" and show.skills %}
     <section>
-      <h2>Skills</h2>
+      <h2>{{ section_title("skills") }}</h2>
       {% for category in skills %}
       <p>
         <strong>{{ category.category }}:</strong>
-        {% for item in category.items %}
+        {% for item in category["items"] %}
           {% if item is string %}{{ item }}{% else %}{{ item.name }}{% endif %}{% if not loop.last %}, {% endif %}
         {% endfor %}
       </p>
@@ -528,7 +543,7 @@ A complete minimal CV template:
 
 Every ATS extracts the PDF's text layer before it parses anything, and a layout can
 scramble that without looking wrong on the page. Three rules, all measured against
-WeasyPrint output — see [ATS-readiness](../reference/ats-readiness.md):
+WeasyPrint output; see [ATS-readiness](../reference/ats-readiness.md):
 
 **Cap heading `letter-spacing` at `.08em`.** WeasyPrint writes it as real inter-glyph
 advance, and extractors reinsert a word break past roughly that point: `EDUCATION` comes
@@ -539,7 +554,7 @@ heading costs its whole section a label. `tests/test_renderer.py` fails the buil
 **Do not right-align the date.** It leaves an empty vertical band down the page, which
 poppler and pdfminer read as a column and use to lift dates out of their entries. How wide
 that band gets depends on the user's bullet length, so no styling makes it safe. Put the date
-on the entry's meta line — `company · date · location` — as the packaged templates do.
+on the entry's meta line (`company · date · location`), as the packaged templates do.
 `tests/test_renderer.py` fails any packaged template that styles an `.entry-header`.
 
 **Use real heading elements.** Section titles and entry titles must be `<h2>` and `<h3>`, not
@@ -550,9 +565,9 @@ the PDF structure tree as an anonymous `/Div`. `tests/test_extraction_fidelity.p
 **Two columns interleave.** There is no styling that fixes it; `cv/sidebar-compact` is
 kept and labelled rather than fixed. Use one column unless a human is the only reader.
 
-If you add a template to the package, add it to `cvloom/templates_meta.py` — a test fails
-for any packaged `cv/` template without an entry. A template of your own under
-`templates/` shows as `unrated` in `cvloom list-templates`, which means "never measured",
+If you add a template to the package, add it to `cvloom/templates_meta.py`: a test fails
+for any packaged `cv/` template without an entry. Until it has one, a template shows as
+`unrated` in `cvloom list-templates`, which means "never measured",
 not "safe".
 
 ---
@@ -565,22 +580,22 @@ measured against WeasyPrint output:
 
 **Draw hairlines as a solid fill, never as a gradient.** WeasyPrint emits every CSS
 gradient as a form XObject containing a shading, inside a transparency group, with a
-BBox covering the whole page — the visible part is produced by *alpha in the colour
+BBox covering the whole page: the visible part is produced by *alpha in the colour
 function*, not by geometry. For a filled shape that is fine. For a 2px rule it is not:
 viewers rasterize the soft mask at their own resolution, and a 2px feature can be
 sampled away completely. `cv/timeline-clean` drew its vertical rule as a
 `linear-gradient` with hard colour stops and the line rendered in poppler and vanished
-elsewhere. Use `border-left`, or a `background-color` on a sized box — both reach the
+elsewhere. Use `border-left`, or a `background-color` on a sized box; both reach the
 PDF as a plain filled rectangle. `tests/test_extraction_fidelity.py` fails the build if
 `cv/timeline-clean` emits an axial (type 2) shading at all.
 
 **Do not use `position` to place a decoration.** Positioned boxes paint in a later pass
 than in-flow content, and that pass is also where they land in the PDF's content
-stream — an absolutely positioned timeline dot moved the *entire* timeline after the
+stream: an absolutely positioned timeline dot moved the *entire* timeline after the
 sections that follow it, so `SKILLS` and `EDUCATION` extracted from the middle of the
 work history while the page looked untouched. Place decorations with backgrounds and
-borders on in-flow boxes. When paint order matters — a dot that must sit *on* its
-line rather than under it — put the two on different elements: a parent's border paints
+borders on in-flow boxes. When paint order matters (a dot that must sit *on* its
+line rather than under it), put the two on different elements: a parent's border paints
 before an in-flow child's background, and a negative margin on the child lets it reach
 back over that border. `cv/timeline-clean` does exactly this.
 
@@ -588,6 +603,9 @@ back over that border. `cv/timeline-clean` does exactly this.
 
 ## Third-Party Template Packages
 
-Third-party template packages use the naming convention `cvloom-template-*`. They install templates into a location that cvloom can discover, following the same lookup order as project-local `templates/`.
+cvloom does not load templates from other installed packages. To use a template somebody else
+published, copy its `.html.j2` file into a checkout, as in
+[How Template Discovery Works](#how-template-discovery-works).
 
-When publishing a template package, name it `cvloom-template-<name>` and document which template path it provides (e.g. `cv/my-custom-name`).
+If you publish one, follow the naming convention in
+[CONTRIBUTING](../../CONTRIBUTING.md#third-party-template-convention).

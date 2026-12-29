@@ -1,11 +1,11 @@
 # cvloom examples
 
-This directory is **demo content** — a fictional CV used to showcase cvloom and to power the
+This directory is **demo content**: a fictional CV used to showcase cvloom and to power the
 project's own GitHub Pages preview. It is *not* anyone's real résumé; names like "Acme Corp"
 and "State University" are placeholders.
 
 The repository root is the **tool**. This folder is the only place a buildable dataset lives in
-the repo — so contributors and the CI demo build from here, while real users scaffold their own
+the repo, so contributors and the CI demo build from here, while real users scaffold their own
 project elsewhere with `cvloom init`.
 
 ## Build the demo
@@ -26,8 +26,8 @@ for the `match` command.
 
 | Path | What it is |
 |---|---|
-| `data/` | Sample CV sections (basics, work, education, skills, projects) |
-| `profiles/` | Example build profiles (`general`, `modern`, `example-job`) showing overlays and tag filtering |
+| `data/` | Sample CV sections (basics, work, education, skills, projects, publications, certifications, awards, languages) |
+| `profiles/` | Example build profiles (`general`, `modern`, `example-job`, `cover-letter`) showing overlays and tag filtering |
 
 ## Making your own CV
 

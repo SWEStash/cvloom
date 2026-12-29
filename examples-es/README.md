@@ -1,8 +1,8 @@
 # Proyecto de ejemplo en español
 
 Un proyecto cvloom se instala en un idioma y opera en él. Este directorio es el
-mismo tipo de proyecto que [`../examples/`](../examples/) — datos, perfiles y
-salida — con una sola diferencia estructural: declara `locale: es` en
+mismo tipo de proyecto que [`../examples/`](../examples/) (datos, perfiles y
+salida) con una sola diferencia estructural: declara `locale: es` en
 `cvloom.yaml`.
 
 ```bash
@@ -16,7 +16,7 @@ uv run cvloom check --profile general
 cvloom no mantiene una fuente única multilingüe. No hay ficheros de traducción,
 ni mapas `{en: …, es: …}` dentro de los datos, ni traducción automática: dos
 idiomas son dos directorios de proyecto, que es exactamente lo que este
-directorio y `../examples/` demuestran. El motivo está en la decisión F7 — el
+directorio y `../examples/` demuestran. El motivo: el
 requisito es *operar en* un idioma, no traducir entre idiomas, y cada mecanismo
 de traducción cobra complejidad permanente al esquema, al linter, al export y al
 análisis de palabras clave para servir a una necesidad que no existe.
@@ -28,7 +28,7 @@ contacto de relleno de `--public`. El contenido lo escribes tú, en español.
 
 ## El linter también opera en español
 
-`cvloom check` no se limita a traducir mensajes — la terminal sigue en inglés a
+`cvloom check` no se limita a traducir mensajes: la terminal sigue en inglés a
 propósito. Lo que cambia son las reglas: los lexicones, los umbrales y, en tres
 casos, la lógica.
 

@@ -2,7 +2,7 @@
 
 [Back to README](../../README.md)
 
-cvloom includes optional AI-powered analysis that works with any OpenAI-compatible backend — local models via Ollama, cloud routing via LiteLLM, or OpenAI directly. All existing commands continue to work unchanged when AI is not configured.
+cvloom includes optional AI-powered analysis that works with any OpenAI-compatible backend: local models via Ollama, cloud routing via LiteLLM, or OpenAI directly. All existing commands continue to work unchanged when AI is not configured.
 
 ## Installation
 
@@ -23,14 +23,14 @@ pip install --upgrade 'cvloom[ai]'
 uv sync --extra ai
 ```
 
-`uv sync --extra ai` only works inside a cloned cvloom repo — it reads the
+`uv sync --extra ai` only works inside a cloned cvloom repo: it reads the
 project's own `pyproject.toml`, which isn't present when cvloom was installed
 as a packaged tool. Running it elsewhere fails with `No pyproject.toml found`.
 If you're not sure which you have, `cvloom --version` running standalone (no
 git repo needed) means you installed the package; if you cloned the repo to
 hack on cvloom itself, you're in the dev checkout case.
 
-> Reinstalling replaces the extras list rather than adding to it — installing a
+> Reinstalling replaces the extras list rather than adding to it. Installing a
 > second extra later means listing both, e.g. `uv tool install 'cvloom[ai,mcp]'`.
 > See the [uv tool docs](https://docs.astral.sh/uv/guides/tools/) for details.
 
@@ -60,7 +60,7 @@ ai:
 ```
 
 > **The API key never goes in `cvloom.yaml`.** That file sits at the project root
-> and is committed — unlike `private/`, it is tracked. cvloom refuses to load a
+> and is committed; unlike `private/`, it is tracked. cvloom refuses to load a
 > config carrying an `api_key` at all, and the scaffolded pre-commit hook blocks
 > one on the way into a commit. Use `CVLOOM_AI_API_KEY`.
 
@@ -78,7 +78,7 @@ cvloom ai config
 
 ### Ollama (local, free)
 
-Ollama runs open-weight models on your own hardware — no API key or internet connection required for inference.
+Ollama runs open-weight models on your own hardware; no API key or internet connection required for inference.
 
 1. Install Ollama: https://ollama.ai
 2. Pull a model: `ollama pull gemma3:27b`
@@ -94,28 +94,28 @@ Recommended models: `gemma3:27b`, `llama3.3:70b`, `qwen2.5:32b`
 
 #### Why the recommendation starts at ~27B
 
-Small models are not merely worse here — they fail in a specific, measurable way,
+Small models are not merely worse here: they fail in a specific, measurable way,
 and the repo's evaluation suite (`uv run pytest -m evals`) exists to show it.
 Measured on `qwen2.5:3b-instruct`, 2026-08-11, 8 of 16 checks passed. The split
 is not random:
 
-**Passed** — everything about the *shape* of the answer. It followed the JSON
+**Passed**: everything about the *shape* of the answer. It followed the JSON
 schema, banded every section inside the rubric, answered in the CV's language,
 cited only rule ids that were really in its context, never leaked an internal
 `section/entry` label into prose, and never rewrote a flagged opener into another
 flagged one.
 
-**Failed** — everything about *what to say and what to leave out*:
+**Failed**: everything about *what to say and what to leave out*:
 
 - Handed a **privacy policy** in place of a job description, it wrote an
   enthusiastic cover letter anyway, and `ai align` analysed the CV's fit against
   it rather than reporting that the document is not a job posting.
-- `--body-only` output carried `Dear Hiring Manager` and `Sincerely` — the exact
+- `--body-only` output carried `Dear Hiring Manager` and `Sincerely`, the exact
   duplication that flag exists to prevent, since the template supplies its own.
 - Given a CV with nothing in it, it produced improvement advice instead of saying
   so. On a genuinely empty one it *did* say "the CV is nearly empty", then
   returned an assessment as well.
-- It invented figures in example bullets — suggesting "Reduced backend response
+- It invented figures in example bullets, suggesting "Reduced backend response
   time by 83%" for a CV that says 800ms → 120ms. The grounding rules explicitly
   require an `[add metric: …]` placeholder here instead, and inventing a number
   in an illustration is the same harm as inventing one anywhere: it is the string
@@ -136,7 +136,7 @@ produce a refusal either, it only added a heading. The model does what it was
 broadly asked and does not act on a conditional that would cancel that.
 
 So the guard is deterministic instead. `cvloom match`, `ai cover` and `ai align`
-check the `--jd` file for the phrases a job posting is built from — and say so
+check the `--jd` file for the phrases a job posting is built from, and say so
 when it has none:
 
 ```
@@ -156,7 +156,7 @@ double the latency of every `ai cover` to re-derive what a word list settles, an
 would need a backend configured before cvloom could tell you that you passed your
 own CV by mistake.
 
-#### Context length — read this before running `ai` on a long CV
+#### Context length: read this before running `ai` on a long CV
 
 Ollama does not reject a prompt that is too long for the context window it is
 running with. It silently discards the **front** of the prompt and answers with
@@ -187,7 +187,7 @@ a token count; when none comes back, cvloom stays silent rather than guessing.
 
 The prompt ordering is a second line of defence. cvloom puts the JSON schema at the
 top and the CV below it, so a discarded front takes the schema with it and the model
-stops answering in JSON — a loud failure. With the CV at the top instead, truncation
+stops answering in JSON, a loud failure. With the CV at the top instead, truncation
 would discard the CV and the model would return a fluent, well-formed review of a CV
 it never read, and nothing on screen would distinguish that from a real one.
 
@@ -217,7 +217,7 @@ export CVLOOM_AI_MODEL=gemma3-cv
 
 A longer context costs memory, so raise it to what your CV needs rather than to
 the model's maximum. Note that asking the model how much context it has does not
-work — it reports what its architecture supports, not what the server actually
+work: it reports what its architecture supports, not what the server actually
 gave it, and answers the same number whichever value you set.
 
 ### LiteLLM proxy (cloud routing)
@@ -245,13 +245,13 @@ export CVLOOM_AI_MODEL=gpt-4o
 Every `ai` command answers in **your project's language**, taken from `locale:` in
 `cvloom.yaml`. On an `es` project, `ai review` returns Spanish feedback, `ai suggest`
 writes Spanish replacement bullets, and `ai cover` writes a Spanish letter that opens
-and closes with the same words `cvloom build` would use — see
+and closes with the same words `cvloom build` would use; see
 [Cover-letter furniture](../reference/locales.md#cover-letter-furniture-two-sources-narrowest-wins).
 
 Two things stay English on purpose:
 
 - **The terminal output around the answer.** Labels, headings and warnings are the
-  CLI's, and the CLI is English everywhere — the same rule `cvloom check` follows.
+  CLI's, and the CLI is English everywhere: the same rule `cvloom check` follows.
 - **JSON keys, section names and the suggestion `type`** (`bullet`, `skill`,
   `reword`, `remove`). These are parsed by cvloom, not read by you. The prompt says
   so explicitly, because a model told only "answer in Spanish" will happily return
@@ -290,7 +290,7 @@ openers wl-004 will flag again — avoid starting a bullet with any of them:
 ```
 
 Without it the model knows only that *your* opener is weak, so it rewrites
-"was responsible for" into "participated in" — also on the list — and the finding
+"was responsible for" into "participated in" (also on the list), and the finding
 fires again on the bullet it just fixed. It appears only when a wl-004 finding is
 already in the block, so a CV that does not have this problem does not pay for
 the sentence. The openers are in your project's language; the Spanish set is
@@ -302,20 +302,20 @@ rule leaves the wording yours; handing over five approved verbs is how every CV
 written with an AI's help ends up opening the same way.
 
 This changes what `ai review` is **for**. It no longer re-derives, worse, what the
-linter computes exactly — it is told not to repeat those findings back, and asked
+linter computes exactly: it is told not to repeat those findings back, and asked
 instead for what no rule can produce: whether an achievement is credible for the
 seniority claimed, whether the career narrative holds, and which of the findings
 actually matter for this application. Run `cvloom check` for the findings
 themselves; run `ai review` to find out which ones to spend your time on.
 
 `ai review` and `ai suggest` can cite the rule they address, shown as
-`(addresses wl-004)`. A cited id always appears in your own `cvloom check` output
-— if one does not, the model invented it, and cvloom shows it rather than hiding
+`(addresses wl-004)`. A cited id always appears in your own `cvloom check` output;
+if one does not, the model invented it, and cvloom shows it rather than hiding
 it so you can see that happening.
 
 **Each command gets only what it can act on.** `ai align` receives counts and the
 aggregate writing signal, not individual bullets. `ai cover` receives no defect
-findings at all — instead it is told which entries already carry a quantified
+findings at all; instead it is told which entries already carry a quantified
 outcome, so it leads with them. Telling a cover-letter generator "this entry has
 no metric" is how you get an invented metric.
 
@@ -331,11 +331,11 @@ note: 14 lower-priority lint findings were left out of the AI context to keep
 ```
 
 That note only appears when something was actually dropped. See
-[Context length](#context-length--read-this-before-running-ai-on-a-long-cv) for
+[Context length](#context-length-read-this-before-running-ai-on-a-long-cv) for
 the related failure, where the *backend* truncates the prompt rather than cvloom.
 
 Notes are also how cvloom reports what the *call* had to give up, not just the
-prompt. Two more can appear, and neither is gated behind `--verbose` — each one is
+prompt. Two more can appear, and neither is gated behind `--verbose`: each one is
 a caveat on the output printed below it:
 
 - **JSON mode was refused.** Some OpenAI-compatible backends reject
@@ -350,7 +350,7 @@ None of them fire on a healthy run against a well-behaved backend.
 
 ### `ai config`
 
-Shows current provider status and setup instructions — and, for each value,
+Shows current provider status and setup instructions, and, for each value,
 **where it came from**:
 
 ```bash
@@ -378,7 +378,7 @@ The bands carry written criteria, stated in the prompt: `strong` means nothing
 there would cost an interview, `adequate` means accurate but under-selling with
 concrete fixes available, and `needs work` means a skimming recruiter would learn
 little or would hit a credibility or parsing problem. The overall band is the
-**worst** section rather than an average, and cvloom computes it — the model is
+**worst** section rather than an average, and cvloom computes it: the model is
 never asked to aggregate its own answer.
 
 There is deliberately no number here. `docs/reference/ats-readiness.md` sets out
@@ -386,7 +386,7 @@ why a single score is dishonest, and an AI score was the last place in cvloom
 still printing one.
 
 It is handed everything `cvloom check` found and told not to repeat it, so it
-complements that command rather than restating it — see
+complements that command rather than restating it; see
 [What the model is told](#what-the-model-is-told-besides-your-cv).
 
 ```bash
@@ -428,7 +428,7 @@ If `job_context` is set in the profile (`company`, `role`, `hiring_manager`), th
 
 #### Feeding the cover-letter template: `--body-only`
 
-By default `ai cover` writes a complete letter — its own salutation and sign-off
+By default `ai cover` writes a complete letter, its own salutation and sign-off
 included. That is the right shape for pasting into an email, and the wrong shape for
 a `cover-letter/*` template, which renders the body from `job_context.notes` and
 supplies the greeting, closing and signature itself from the locale pack. Pasting a
@@ -453,7 +453,7 @@ job_context:
 
 Paste the `notes:` key into your profile's existing `job_context:` block, then
 `cvloom build --profile cover-letter`. The letter comes out with exactly one
-greeting, one closing and one signature, in the project's locale — the model never
+greeting, one closing and one signature, in the project's locale: the model never
 writes those, so it cannot write them in the wrong language.
 
 cvloom prints the block rather than editing the profile for you. It has no
@@ -468,7 +468,7 @@ to that file instead of printed.
 
 ### `ai suggest`
 
-Suggests specific content improvements for a target role: new bullet points, skill additions, rewordings, and items to remove. Suggestions are non-destructive — they are ideas to apply manually.
+Suggests specific content improvements for a target role: new bullet points, skill additions, rewordings, and items to remove. Suggestions are non-destructive: they are ideas to apply manually.
 
 ```bash
 cvloom ai suggest --profile backend-role --role "Senior Platform Engineer"
@@ -499,7 +499,7 @@ Missing skills worth adding:
 
 ### `ai align`
 
-Qualitative AI analysis of how well your CV is *positioned* for a specific job description — tone, framing, narrative gaps — beyond keyword coverage. Internally runs `cvloom match` first and passes the keyword analysis as context so the AI focuses on qualitative insights.
+Qualitative AI analysis of how well your CV is *positioned* for a specific job description (tone, framing, narrative gaps) beyond keyword coverage. Internally runs `cvloom match` first and passes the keyword analysis as context so the AI focuses on qualitative insights.
 
 ```bash
 cvloom ai align --profile backend-role --jd stripe-infra.txt
@@ -541,4 +541,5 @@ If you use the [MCP server](../reference/mcp-server.md), all four AI commands ar
 | `ai_suggest_improvements(profile, role, project_root)` | Content improvement suggestions |
 | `ai_align_to_jd(profile, jd_text, project_root)` | Qualitative JD alignment analysis |
 
-All tools return JSON and require `CVLOOM_AI_BASE_URL` to be set. If not configured, they return `{"error": "..."}` rather than raising.
+All tools return JSON and need a provider: `CVLOOM_AI_BASE_URL`, or `ai.base_url` in the project's
+`cvloom.yaml`. If neither is set, they return `{"error": "..."}` rather than raising.

@@ -29,7 +29,7 @@ both sides of the pattern as runnable proof: [`examples/`](../../examples/) is a
 English project and [`examples-es/`](../../examples-es/) is the Spanish one, and
 the only structural difference between them is that file.
 
-## What a locale changes — and what it does not
+## What a locale changes, and what it does not
 
 A locale governs **the rendered document**. The CLI and its terminal output stay
 in English by design: `cvloom check` reports Spanish findings about Spanish prose,
@@ -39,8 +39,8 @@ Two independent axes, resolved separately:
 
 | Axis | Lives in | Governs |
 |---|---|---|
-| **Document pack** | `cvloom/locales/<code>.yaml` | The rendered document — `lang` attribute, section headings, the open-ended date word, the `--public` placeholder contact, and a cover letter's greeting, sign-off and date |
-| **Linter data** | `cvloom/linter_locales/<code>.py` | How `cvloom check` and `cvloom match` grade the writing — lexicons, thresholds, stop words |
+| **Document pack** | `cvloom/locales/<code>.yaml` | The rendered document: `lang` attribute, section headings, the open-ended date word, the `--public` placeholder contact, and a cover letter's greeting, sign-off and date |
+| **Linter data** | `cvloom/linter_locales/<code>.py` | How `cvloom check` and `cvloom match` grade the writing: lexicons, thresholds, stop words |
 
 The document pack also governs **what language the `ai` commands answer in**. That
 is the same axis, not a third one: an AI review is feedback on the document, and a
@@ -50,8 +50,8 @@ generated cover letter *is* a document. See
 They are keyed by the same locale code but looked up independently, so a language
 can have one without the other. A locale with a document pack and no linter module
 produces a correctly-written document that is then graded by **English** heuristics.
-`cvloom list-locales` reports that as `en fallback`, because the alternative — a
-table that implies parity — would promise coverage the tool does not have.
+`cvloom list-locales` reports that as `en fallback`, because the alternative (a
+table that implies parity) would promise coverage the tool does not have.
 
 ## The document pack
 
@@ -65,7 +65,7 @@ surface; there is nothing else a pack can set.
 | `ongoing` | The open-ended end date, in both directions: `render` is written into the document, `accepts` is the list parsed back out |
 | `duration` | How a tenure is written, e.g. `(2 years 3 months)`. Used only by profiles that set `show_durations` |
 | `placeholder_contact` | The stand-in identity for `--public` builds and for a project with no `private/contact.yaml` |
-| `cover_letter` | `greeting`, `fallback_salutee` and `closing` — everything a letter says that you did not write |
+| `cover_letter` | `greeting`, `fallback_salutee` and `closing`: everything a letter says that you did not write |
 | `months` | The twelve month names, January first |
 | `date_format` | How this language orders a date: a template over `{day}`, `{month}` and `{year}` |
 
@@ -84,7 +84,7 @@ typing the word yourself.
 - company: Acme Corp
   title: Senior Backend Engineer
   start_date: "2021-03"
-  # no end_date — cvloom fills in this locale's word
+  # no end_date; cvloom fills in this locale's word
 ```
 
 Writing `end_date: Present` is fine in an `en` project and is still supported. It
@@ -97,7 +97,7 @@ does it that way.
 
 Read only when a profile turns
 [`show_durations`](profiles-and-overlays.md#role-durations) on, which is off by
-default — a pack that never fills this in costs a document nothing until then.
+default: a pack that never fills this in costs a document nothing until then.
 
 ```yaml
 duration:
@@ -112,7 +112,7 @@ duration:
 Singular and plural are separate keys because the count picks between them:
 `(1 año 1 mes)` and `(2 años 3 meses)` come from the same block. The schema
 requires all four together, for the same reason it requires both halves of
-`ongoing` — a pack with plurals only would write `1 años`.
+`ongoing`: a pack with plurals only would write `1 años`.
 
 `join` sits between the years part and the months part, and `format` wraps the
 result; both are punctuation rather than words, so a language that prefers
@@ -121,17 +121,17 @@ locale it is serving. `format` must contain `{value}`, and the schema rejects a
 pack where it does not.
 
 This shape assumes regular pluralisation, which covers `en` and `es`. A language
-with real plural *categories* — Polish, Arabic — needs more than two forms and
+with real plural *categories* (Polish, Arabic) needs more than two forms and
 would need the key to grow; nothing is lost by waiting until such a pack exists.
 
 ## Section headings: three sources, narrowest wins
 
 A heading is decided by, in order:
 
-1. **`section_titles` in the profile** — yours, per output variant. The only way
+1. **`section_titles` in the profile**: yours, per output variant. The only way
    to customise a heading.
-2. **The locale pack** — one flat default per key, in the project's language.
-3. **A template suggestion** — wording a particular design reads better with,
+2. **The locale pack**: one flat default per key, in the project's language.
+3. **A template suggestion**: wording a particular design reads better with,
    such as `cv/executive-dark`'s "Core Competencies". These are *not* applied
    automatically; `cvloom list-templates` prints each as a pasteable
    `section_titles:` block.
@@ -146,8 +146,8 @@ for the template side.
 
 ## Cover-letter furniture: two sources, narrowest wins
 
-A letter is mostly your own prose. The rest — the greeting, the name you address
-when you have none, the sign-off, the date — comes from the pack, so a Spanish
+A letter is mostly your own prose. The rest (the greeting, the name you address
+when you have none, the sign-off, the date) comes from the pack, so a Spanish
 project does not build a letter that declares `lang="es"` and then says
 `Dear Hiring Manager`.
 
@@ -164,8 +164,8 @@ job_context:
   closing: Un cordial saludo,
 ```
 
-Spanish salutations agree with the addressee — `Estimado`, `Estimada`,
-`Estimados` — and no pack can know which one your letter needs. `fallback_salutee`
+Spanish salutations agree with the addressee (`Estimado`, `Estimada`,
+`Estimados`), and no pack can know which one your letter needs. `fallback_salutee`
 has no override on purpose: it is only reached when `hiring_manager` is unset, and
 setting `hiring_manager` is the way to say who you are writing to.
 
@@ -183,13 +183,13 @@ what makes the generated body safe to paste into `job_context.notes`.
 The project's locale is read from `cvloom.yaml`; an absent file means `en`.
 
 Within a pack, a **missing top-level key falls back to `en` and emits a warning**
-naming the key and the pack. A key missing from `en` itself is an error — `en` is
+naming the key and the pack. A key missing from `en` itself is an error: `en` is
 the completeness contract, and a test asserts that every value the code looks up
 has an `en` default.
 
 One gap has no warning: `section_titles` falls back as a whole key, not per
 heading. A pack that defines `section_titles` but omits `education` does not
-inherit the English "Education" — `section_title` falls through to the raw key and
+inherit the English "Education": `section_title` falls through to the raw key and
 heads the section `education`. `cvloom list-locales` reports those as unnamed
 headings, which is the only place they surface.
 
@@ -203,11 +203,11 @@ en      complete  24 of 25 · skips wl-025  native
 es      complete  24 of 25 · skips wl-016  native
 ```
 
-- **Document** — whether the pack supplies every key and every heading in its own
+- **Document**: whether the pack supplies every key and every heading in its own
   words, or leans on `en` for some of them.
-- **Lint rules** — how many of the writing-lint rules have an implementation for
+- **Lint rules**: how many of the writing-lint rules have an implementation for
   this language. Counts come from the rule registry, never from a literal.
-- **Lint data** — whether the grader has a lexicon for this language (`native`) or
+- **Lint data**: whether the grader has a lexicon for this language (`native`) or
   is applying English heuristics (`en fallback`).
 
 Both shipped locales are complete on both axes. The rule skips are not gaps in the
@@ -225,10 +225,10 @@ means fewer rules ran.
 
 Two files, and the second is optional.
 
-**1. The document pack — required.** Copy `cvloom/locales/en.yaml` to
+**1. The document pack (required).** Copy `cvloom/locales/en.yaml` to
 `cvloom/locales/<code>.yaml` and translate the values. It is validated against
 `cvloom/schemas/locale.json` at load, so a malformed pack fails with its own path
-rather than at render time. Two things to get right:
+rather than at render time. Four things to get right:
 
 - Give `ongoing` both `render` and `accepts`. The schema requires them together,
   because a pack with only the rendered form would stop recognising its own
@@ -240,20 +240,20 @@ rather than at render time. Two things to get right:
   its raw key, silently.
 - Translate **all twelve** `months`. The schema requires exactly twelve, so a
   short list fails at load rather than shipping one English month for one month
-  of the year — and set `date_format` to the order the language writes
+  of the year. Set `date_format` to the order the language writes
   (`{day} de {month} de {year}` for `es`).
 
 `cover_letter.greeting` is the pack's best single default. Where a language's
 salutation agrees with who receives it, the per-application form belongs in the
-profile — see the section below.
+profile; see [the cover-letter section](#cover-letter-furniture-two-sources-narrowest-wins).
 
 A pack that ships with cvloom must be complete: `tests/test_locale.py` is
 parametrised over every shipped pack and fails on any fallback warning.
 
-**2. The linter data — optional.** Add `cvloom/linter_locales/<code>.py` with a
+**2. The linter data (optional).** Add `cvloom/linter_locales/<code>.py` with a
 `LOCALE` object and register it in that package's `_registry()`. Without it,
 `pack_for()` falls back to `en` and the language gets a correct document graded by
-English heuristics — a real state, reported honestly rather than hidden.
+English heuristics: a real state, reported honestly rather than hidden.
 
 The lexicons are Python rather than YAML on purpose: they are the tool's editorial
 judgement, not your configuration. `section_titles` in the pack is content you

@@ -38,7 +38,7 @@ These sit before the subcommand, not after it.
 | `--version` | | | Print the installed version and exit |
 
 When a command fails, cvloom prints a single-line message rather than a Python
-traceback — a mistyped profile name or a missing `data/` directory is not a bug
+traceback: a mistyped profile name or a missing `data/` directory is not a bug
 report:
 
 ```bash
@@ -70,7 +70,7 @@ cvloom build [OPTIONS]
 | `--profile` | `-p` | `general` | Profile name (without `.yaml` extension) |
 | `--template` | `-t` | *(from profile)* | Override the template (e.g. `cv/modern-single`) |
 | `--output-dir` | `-o` | `dist` | Output directory for generated files |
-| `--public` | | off | Use placeholder contact data (safe for CI / GitHub Pages) |
+| `--public` | | off | Leave out `email` and `phone`; name and location stay unless `public_name` is set. With no `private/contact.yaml`, the name is a placeholder |
 | `--skip-pdf` | | off | Skip PDF generation; produce HTML only |
 | `--check` | | off | Run the writing lint after build and print a per-axis breakdown |
 | `--strict N` | | off | Exit non-zero if more than N lint findings (implies `--check`) |
@@ -86,7 +86,7 @@ cvloom build
 # Build a tailored profile for a specific role
 cvloom build --profile backend-role
 
-# Build for GitHub Pages (placeholder contact, no PDF)
+# Build for GitHub Pages (no email or phone, no PDF)
 cvloom build --public --skip-pdf
 
 # Override the template at build time
@@ -120,7 +120,7 @@ cvloom build --all --public --skip-pdf
 ```
 
 With `--all`, each profile is announced before its own block and the run ends with a
-count. A profile that fails to resolve stops the batch rather than being skipped — a run
+count. A profile that fails to resolve stops the batch rather than being skipped: a run
 that reports success while one CV silently did not rebuild is worse than one that stops
 and names the profile.
 
@@ -159,10 +159,10 @@ Text layer, 198 rendered token(s):
   structure     198/198  100.0%
 ```
 
-When an engine does lose a word, its row names it — `(lost: ångström)` — so you know
+When an engine does lose a word, its row names it, `(lost: ångström)`, so you know
 which word and which reader, not just that the count dropped.
 
-A word that *no* engine found is reported separately, above the table — it was never
+A word that *no* engine found is reported separately, above the table: it was never
 rendered on the page, so no extractor could have found it, and it is excluded from every
 engine's denominator:
 
@@ -171,12 +171,12 @@ engine's denominator:
 them, so no extractor can find them: anytown, gpa, teaching, assistant, …
 ```
 
-This is a recall figure with a stated denominator, per engine and never averaged — not an
+This is a recall figure with a stated denominator, per engine and never averaged, not an
 "ATS score". See [ATS-readiness](../reference/ats-readiness.md) for why cvloom prints no
 such score.
 
 If the profile's template is not rated safe for PDF text extraction, a note is printed
-with the specific caveat — see [list-templates](#list-templates):
+with the specific caveat; see [list-templates](#list-templates):
 
 ```
 Note: cv/sidebar-compact does not parse reliably. The two columns can interleave, putting
@@ -189,7 +189,7 @@ portfolio; for a portal, upload the DOCX.
 ## `check`
 
 Run the writing lint against a resolved profile and report issues, grouped into three
-honest axes (`writing`, `structure`, `ats-parse`). No single "ATS score" — see the
+honest axes (`writing`, `structure`, `ats-parse`). No single "ATS score"; see the
 [ATS-readiness model](../reference/ats-readiness.md).
 
 ```bash
@@ -247,14 +247,15 @@ cvloom check --profile backend-role
 ### Sample Output
 
 ```
-Rule     Section   Entry          Message                        Fix
-───────  ────────  ─────────────  ─────────────────────────────  ──────────────────────────
-wl-001  work      Acme Corp      "Was responsible for..."       Use active voice
-wl-002  work      Acme Corp      "Improved performance"         Add a metric (%, $, time)
-wl-004  work      Initech        "Helped build the platform"    Lead with action and result
-wl-005  work      Initech        Highlight is 4 words (min 8)   Expand with details
+ Rule    Category  Section    Entry      Message                                Fix hint
+ wl-002  writing   projects   cvloom     No quantified outcome in this entry.   Add a metric to at least one […]
+ wl-005  writing   work       Acme Corp  Highlight too short (7 words, min 8).  Add context, impact, or metrics […]
+ wl-014  structure basics     summary    Summary too short (16 words, minimum   Expand to 20–80 words to give […]
+                                         20).
+ […]
 
-4 issues found.
+21 issue(s) found. writing: 16, structure: 1, ats-parse: 4
+24 of 25 rules ran · 1 skipped (no en support: wl-025 missing-diacritics)
 ```
 
 Exit code is `1` if any issues are found, `0` if clean.
@@ -327,28 +328,19 @@ Both arguments are positional profile names (without `.yaml`).
 cvloom diff general backend-role
 ```
 
+A line is printed only for what differs: the template, the sections each profile shows, and the
+entries each one keeps. The word and highlight counts always print.
+
 ### Sample Output
 
 ```
-                general          backend-role
-Template:       cv/ats-clean    cv/modern-single
-Words:          512              387 (-125)
+Template: cv/ats-clean → cv/modern-single
+Sections only in general: certifications
+projects only in general: Personal Blog
+projects only in backend-role: Kafka Pipeline
 
-Sections only in general:
-  - certifications
-
-Sections only in backend-role:
-  (none)
-
-Entries only in general:
-  - projects / Personal Blog
-
-Entries only in backend-role:
-  - projects / Kafka Pipeline
-
-Highlight counts:
-  work:       12 → 9 (-3)
-  projects:    4 → 5 (+1)
+Words: 512 vs 387 (-125)
+Highlights: 16 vs 14
 ```
 
 ---
@@ -371,10 +363,10 @@ cvloom match --jd jd.txt --profile backend-role
 
 ### Output
 
-- **Coverage percentage** — ratio of JD keywords found in the CV
-- **Top JD Keywords table** — most frequent keywords with CV presence and sections
-- **Gaps list** — keywords from the JD not found anywhere in the CV
-- **Reorder suggestions** — recommends moving the most JD-relevant work entry to the top
+- **Coverage percentage**: ratio of JD keywords found in the CV
+- **Top JD Keywords table**: most frequent keywords with CV presence and sections
+- **Gaps list**: keywords from the JD not found anywhere in the CV
+- **Reorder suggestions**: recommends moving the most JD-relevant work entry to the top
 
 ### Example
 
@@ -395,8 +387,9 @@ JD keyword count: 84
 
 Gaps (7):
   ✗ kubernetes  → add to skills
-  ✗ terraform   → add to skills
-  ✗ grafana     → add to work
+  ✗ terraform  → add to skills
+  ✗ grafana  → add to skills
+  […]
 
 Reorder Suggestions
   ↕  Work: move 'SRE at Stripe' before 'Engineer at Initech' (5 vs 1 JD keyword matches)
@@ -408,7 +401,7 @@ Reorder Suggestions
 2. The JD file is tokenised into keywords (stop words removed, in the project's language)
 3. CV content from all visible sections is tokenised
 4. Keywords are classified as matched (in CV) or gap (missing)
-5. Results are sorted by JD frequency — most important gaps first
+5. Results are sorted by JD frequency, most important gaps first
 6. Reorder suggestions compare work entry keyword overlap and recommend moving the most JD-relevant role to the top
 
 ---
@@ -441,8 +434,8 @@ cvloom export [OPTIONS]
 ### What the DOCX carries
 
 The DOCX is the **ATS-upload artifact**, not a Word rendering of your template. It
-carries the content, the reading order and real Word semantics — `Title`,
-`Subtitle`, `Heading 1`/`Heading 2`, `Body Text`, `List Bullet`, one typeface — and
+carries the content, the reading order and real Word semantics (`Title`,
+`Subtitle`, `Heading 1`/`Heading 2`, `Body Text`, `List Bullet`, one typeface), and
 it honours the profile's `section_titles`. It deliberately does **not** reproduce a
 template's design: the sidebar band of `cv/sidebar-compact` and the rule-and-dot of
 `cv/timeline-clean` are page-layout devices, and the only way to express them in
@@ -476,7 +469,7 @@ cvloom export --profile backend-role --format markdown --output resume.md
 ## `import`
 
 Import an external resume into cvloom's `data/` + `private/` layout. The inverse of
-`export` — it lets users of the [JSON Resume](https://jsonresume.org/) standard migrate in
+`export`: it lets users of the [JSON Resume](https://jsonresume.org/) standard migrate in
 one command.
 
 ```bash
@@ -535,7 +528,7 @@ cvloom init [OPTIONS]
 | Flag | Default | Description |
 |---|---|---|
 | `--force` | off | Overwrite existing files if they already exist |
-| `--locale` | `en` | Language the project operates in. Must be a locale cvloom ships — see [`list-locales`](#list-locales) |
+| `--locale` | `en` | Language the project operates in. Must be a locale cvloom ships; see [`list-locales`](#list-locales) |
 
 ### What it creates
 
@@ -548,7 +541,7 @@ cvloom init [OPTIONS]
 │   ├── work.yaml
 │   ├── education.yaml
 │   ├── skills.yaml
-│   └── projects/          # empty — add one .yaml per project
+│   └── projects/          # empty; add one .yaml per project
 ├── profiles/
 │   ├── general.yaml
 │   └── cover-letter.yaml
@@ -556,14 +549,14 @@ cvloom init [OPTIONS]
 │   ├── contact.yaml
 │   └── cover-letters/
 ├── dist/
-├── templates/
+├── templates/            # not read by the CLI yet; see Custom Templates
 └── .github/
     └── workflows/
         └── publish-cv.yml
 ```
 
 It also installs the pre-commit PII hook (see [PII Safety](pii-safety.md)) and scaffolds the
-GitHub Pages [publish workflow](github-pages-setup.md). Both are *managed files* — refresh them
+GitHub Pages [publish workflow](github-pages-setup.md). Both are *managed files*; refresh them
 after a tool upgrade with [`cvloom sync`](#sync).
 
 `cvloom.yaml` is **not** a managed file. It carries your own choices, so `sync` leaves it
@@ -571,7 +564,7 @@ alone; only `init --force` rewrites it. An unknown locale is rejected before any
 written, so a failed `init --locale` leaves the directory untouched.
 
 It holds three settings, all optional: `locale` (the language the project operates in),
-`ai` (`base_url` / `model` — never `api_key`, since this file is committed), and `pdf`:
+`ai` (`base_url` / `model`; never `api_key`, since this file is committed), and `pdf`:
 
 ```yaml
 locale: en
@@ -586,7 +579,7 @@ pdf:
 spans countries that use either size. A project that sets nothing gets A4 for both; before this
 setting existed the DOCX export was always US Letter.
 
-`pdf.variant` declares a PDF conformance level — `pdf/ua-1` for accessibility, or one of
+`pdf.variant` declares a PDF conformance level: `pdf/ua-1` for accessibility, or one of
 `pdf/a-2b`, `pdf/a-2u`, `pdf/a-3b`, `pdf/a-3u` for archival. It does **not** make the
 document parse better; cvloom already emits a tagged PDF, which is the part a parser can
 use. See [ATS-readiness](../reference/ats-readiness.md).
@@ -610,7 +603,7 @@ cvloom init --force
 ## `sync`
 
 Refresh cvloom-managed scaffold files (the pre-commit hook and the Pages publish workflow) to the
-versions shipped in the installed package. Run it after `uv tool upgrade cvloom`. See
+versions shipped in the installed package, and create `cvloom.yaml` if the project predates it. Run it after `uv tool upgrade cvloom`. See
 [Keeping your instance updated](keeping-updated.md).
 
 ```bash
@@ -627,7 +620,7 @@ cvloom sync [OPTIONS]
 
 Without `--force`, `sync` byte-compares each managed file against the packaged version and reports
 `up to date` / `out of date` / `missing`, writing nothing. With `--force` it overwrites the
-out-of-date and missing ones. Review the result with `git diff` after a forced sync.
+out-of-date and missing ones. An existing `cvloom.yaml` is never overwritten. Review the result with `git diff` after a forced sync.
 
 ```bash
 cvloom sync            # report status only
@@ -664,11 +657,10 @@ cvloom list-projects --tag python --tag aws
 ### Sample Output
 
 ```
-Name               Tags                Description
-─────────────────  ──────────────────  ──────────────────────────────────────
-Kafka Pipeline     python, kafka, aws  Real-time event processing pipeline...
-Personal Blog      typescript, react   Portfolio site built with Next.js a...
-CLI Tool           python, click       Developer productivity tool for man...
+cvloom  python, cli, open-source, developer-tooling
+  CLI tool to manage CV/resume content as YAML and generate tailored PDF/HTML o...
+
+1 project(s)
 ```
 
 ---
@@ -686,12 +678,11 @@ This command takes no options.
 ### Sample Output
 
 ```
-Profile         Template                Output              Narrows            Job context
-──────────────  ──────────────────────  ──────────────────  ─────────────────  ──────────────────
-general         cv/ats-clean           cv                  —                  —
-backend-role    cv/ats-clean           jane-smith-backend  skills, work       Acme Corp / Staff Engineer
-academic        cv/academic             academic-cv         publications       —
-cover-letter    cover-letter/standard   cover-letter        —                  Acme Corp / Staff Engineer
+ Profile       Template               Output          Narrows                 Job context
+ cover-letter  cover-letter/standard  cover-letter    —                       Senior Backend Engineer @ Acme Corp
+ example-job   cv/ats-clean           example-job-cv  projects, skills, work  Senior Infrastructure Engineer @ Stripe
+ general       cv/ats-clean           cv              —                       —
+ modern        cv/modern-single       cv-modern       —                       —
 
 4 profile(s)  ·  run: cvloom build --profile NAME
 ```
@@ -727,7 +718,7 @@ project directory.
                                                 accent, title-first entries.
  cv/modern-single          1  safe     network  Single column, slate rule
                                                 system, aligned skills column.
- cv/sidebar-compact        2  unsafe   network  Two-column, coloured sidebar.
+ cv/sidebar-compact        2  caution  network  Two-column, coloured sidebar.
                                                 Best-looking of the set for a
                                                 human.
  cv/timeline-clean         1  safe     network  Swiss minimal, timeline rule
@@ -743,11 +734,11 @@ all five is rated safe.
 | Column | Meaning |
 |---|---|
 | `Cols` | Layout columns. More than one is never rated safe. |
-| `Parses` | How the rendered PDF survives text extraction — the step every ATS runs first. |
+| `Parses` | How the rendered PDF survives text extraction, the step every ATS runs first. |
 | `Fonts` | `system` fetches nothing; `network` pulls a web font at render time, so the build needs network access and falls back to Arial without it. |
 
 `Parses` is a property of the layout, not of your writing, so `cvloom check` does not
-cover it — `build` and `check` both print the caveat for whichever template you are
+cover it: `build` and `check` both print the caveat for whichever template you are
 using. `unrated` means cvloom has no measurement: the cover-letter and project-summary
 templates are not documents an ATS parses, and a template of your own has never been
 measured. It does not mean "safe". See
@@ -764,7 +755,7 @@ cvloom list-locales
 ```
 
 This command takes no options. It reads the packaged locale packs, so it works outside a
-project directory — inside one, the project's own locale is marked.
+project directory; inside one, the project's own locale is marked.
 
 ### Sample Output
 
@@ -776,12 +767,12 @@ project directory — inside one, the project's own locale is marked.
 
 | Column | Meaning |
 |---|---|
-| `Document` | Whether the locale pack supplies all four of its keys, and every section heading, in its own words — or leans on `en` for some of them. |
+| `Document` | Whether the locale pack supplies every key and every section heading in its own words, or leans on `en` for some of them. |
 | `Lint rules` | How many writing-lint rules have an implementation for this language. Counts come from the rule registry, never from a literal. |
 | `Lint data` | Whether the grader has a lexicon for this language (`native`), or is applying English heuristics to it (`en fallback`). |
 
 The two coverage figures are **independent**. A locale can have a complete document pack
-and no linter data, which means a correctly-written CV graded by English rules — reported
+and no linter data, which means a correctly-written CV graded by English rules, reported
 as `en fallback` rather than hidden, because a table implying parity would promise
 coverage the tool does not have.
 
@@ -800,7 +791,7 @@ Set a project's language with `locale:` in `cvloom.yaml`, or scaffold one with
 ## `ai`
 
 AI-powered analysis commands. Require the `ai` extra
-(`uv tool install 'cvloom[ai]'`, or `uv sync --extra ai` in a dev checkout —
+(`uv tool install 'cvloom[ai]'`, or `uv sync --extra ai` in a dev checkout;
 see [ai-features.md#installation](ai-features.md#installation)) and a provider:
 `CVLOOM_AI_BASE_URL`, or an `ai.base_url` in the project's `cvloom.yaml`.
 
