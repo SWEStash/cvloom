@@ -7,6 +7,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.13.0](https://github.com/SWEStash/cvloom/compare/v0.12.0...v0.13.0) (2026-12-29)
+
+
+### Features
+
+* load custom templates from a project's templates/ directory ([#51](https://github.com/SWEStash/cvloom/issues/51)) ([ad5537e](https://github.com/SWEStash/cvloom/commit/ad5537ec5f8eab27602ca8b0651a24a8967b8d9b)), refs [#50](https://github.com/SWEStash/cvloom/issues/50)
+
 ## [0.12.0](https://github.com/SWEStash/cvloom/compare/v0.11.0...v0.12.0) (2026-12-29)
 
 
