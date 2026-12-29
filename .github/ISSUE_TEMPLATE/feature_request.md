@@ -16,4 +16,4 @@ What you'd like to see.
 Other approaches you've thought about, if any.
 
 **Additional context**
-Anything else — examples, links, a sample profile or overlay.
+Anything else: examples, links, a sample profile or overlay.

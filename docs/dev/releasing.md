@@ -4,7 +4,7 @@
 
 release-please owns versioning, `CHANGELOG.md` and publishing. Pushing a branch does nothing;
 merging to `main` updates a single open **release PR**; merging *that* PR tags, releases and
-publishes to PyPI. Several feature PRs can land while the release is held — the release PR is
+publishes to PyPI. Several feature PRs can land while the release is held: the release PR is
 recomputed from every commit since the last tag, and the highest bump wins.
 
 This page is the **per-release task list**. It is the same every time; work it top to bottom.
@@ -17,7 +17,7 @@ Plain semver, no pre-1.0 special-casing: `fix:` → PATCH, `feat:` → MINOR, br
 
 **Below 1.0.0 a single `!` commit publishes 1.0.0.** Reserve the breaking marker for a
 deliberate declaration that the CLI and data schema are stable. A changed *document layout* is
-not breaking — the contract is the CLI, the YAML schema, the Python API and the JSON Resume
+not breaking: the contract is the CLI, the YAML schema, the Python API and the JSON Resume
 export.
 
 Squash merges take the PR title as the commit subject, so **PR titles must be Conventional
@@ -36,13 +36,13 @@ git log --format='%B' "$(git describe --tags --abbrev=0)"..origin/main \
 uv run pytest
 uv run ruff check cvloom tests scripts && uv run ruff format --check cvloom tests scripts
 uv run mypy cvloom
-cd examples    && uv run cvloom build --all --public && uv run cvloom check --profile general
-cd examples-es && uv run cvloom build --all --public && uv run cvloom check --profile general
+(cd examples    && uv run cvloom build --all --public && uv run cvloom check --profile general)
+(cd examples-es && uv run cvloom build --all --public && uv run cvloom check --profile general)
 ```
 
-`check` exits non-zero when it finds anything — that is content, not a failing gate.
+`check` exits non-zero when it finds anything: that is content, not a failing gate.
 
-## 3. Verify the upgrade path — the step unit tests cannot cover
+## 3. Verify the upgrade path: the step unit tests cannot cover
 
 ```bash
 scripts/verify-upgrade.sh          # previous version, from the latest git tag
@@ -65,12 +65,13 @@ that line, and to the table in
 ## 4. Check what the release PR actually says
 
 release-please recomputes the release PR on every push to `main`. Confirm it caught the merge
-you just made — **this has silently failed before**, leaving the release PR three sub-phases
-stale:
+you just made. **This has silently failed before**, leaving the release PR several merges
+behind:
 
 ```bash
 gh api "repos/SWEStash/cvloom/actions/runs?head_sha=$(git rev-parse origin/main)" --jq '.total_count'
-gh pr view 5 --json updatedAt,body   # or whatever number the release PR carries
+gh pr list --label 'autorelease: pending'        # shows the release PR's number
+gh pr view <number> --json updatedAt,body
 ```
 
 `total_count: 0` means no workflow ran for that push. Nothing will recompute until another push
@@ -104,5 +105,5 @@ A failure here is a new patch release, which is why steps 2 and 3 come first.
 ## Maintainer PII
 
 Nothing in a tracked file may carry the maintainer's identity. Grep the diff before staging;
-the shipped hook matches email, phone and credential patterns only — names, employers and
-locations pass straight through. See the Maintainer PII section of `CLAUDE.md`.
+the shipped hook matches email, phone and credential patterns only: names, employers and
+locations pass straight through.

@@ -2,7 +2,7 @@
 
 [Back to README](../../README.md) · See also: [Writing lint rules](ats-linter-rules.md)
 
-cvloom takes ATS (Applicant Tracking System) compatibility seriously — which is exactly why
+cvloom takes ATS (Applicant Tracking System) compatibility seriously, which is exactly why
 it does **not** print a single "ATS score 0–100". This page explains what an ATS actually
 does, why a universal score would be dishonest, and the three measurable axes cvloom reports
 instead.
@@ -36,8 +36,8 @@ a few formatting checks: a proxy marketed as a measurement.
    dataset of "resume → passed/failed screening at company X", so a predictive score cannot be
    calibrated or validated. (Even commercial tools' scores are unvalidated against real
    outcomes.)
-2. **It's job-relative, not absolute.** The single most predictive real signal — keyword and
-   skill overlap — only exists *relative to a specific job description*. A number computed
+2. **It's job-relative, not absolute.** The single most predictive real signal (keyword and
+   skill overlap) only exists *relative to a specific job description*. A number computed
    without a JD is meaningless by construction.
 3. **Behaviour varies per vendor.** What breaks one ATS's parser doesn't break another's. A
    tool-agnostic number averages away the only thing that matters.
@@ -49,9 +49,9 @@ leaves the rest to the human.
 
 | Axis | What it is | Where cvloom provides it |
 |---|---|---|
-| **Writing quality** | Deterministic content heuristics (voice, verbs, quantification, tense, readability, buzzwords). Correlates with recruiter preference, not ATS parsing. | `cvloom check` — rules tagged `writing`. See [writing lint rules](ats-linter-rules.md). |
+| **Writing quality** | Deterministic content heuristics (voice, verbs, quantification, tense, readability, buzzwords). Correlates with recruiter preference, not ATS parsing. | `cvloom check`, rules tagged `writing`. See [writing lint rules](ats-linter-rules.md). |
 | **JD keyword coverage** | Deterministic *given a job description*: how many of the JD's keywords/skills your CV contains. | `cvloom match --jd FILE` |
-| **Parseability** | The real ATS failure mode: is the rendered PDF machine-readable, single-column, standard-headed, consistently dated? | Partly `cvloom check` rules tagged `ats-parse` (dates, in-context keywords); the rest is a *rendering* concern — see the limitation below. |
+| **Parseability** | The real ATS failure mode: is the rendered PDF machine-readable, single-column, standard-headed, consistently dated? | Partly `cvloom check` rules tagged `ats-parse` (dates, in-context keywords); the rest is a *rendering* concern; see the limitation below. |
 
 The AI layer sits **on top of** these three, never beside them. `cvloom ai review`
 and `cvloom ai suggest` receive the findings all three axes produce, in an
@@ -59,7 +59,7 @@ and `cvloom ai suggest` receive the findings all three axes produce, in an
 cannot do: judge which findings actually matter for a given application, whether
 an achievement is credible for the seniority claimed, and whether the career
 narrative holds together. Nothing the AI returns feeds back into the axes, and no
-AI output is a parseability measurement — that stays measured, not predicted.
+AI output is a parseability measurement: that stays measured, not predicted.
 
 **The AI layer does not print a number either**, and the reasoning above is why.
 `ai review` bands each section `strong` / `adequate` / `needs work` and `ai align`
@@ -67,7 +67,7 @@ bands the CV-to-JD fit the same way, against criteria written out in the prompt.
 The bands are anchored where a score was not: `strong` means nothing there would
 cost an interview, `adequate` means accurate but under-selling with concrete fixes
 listed, `needs work` means a skimming recruiter would learn little or would hit a
-credibility or parsing problem. A model's aggregate is not asked for at all —
+credibility or parsing problem. A model's aggregate is not asked for at all:
 `overall_band` is the worst section, computed by cvloom.
 
 This is a coarser answer than `7.2/10`, deliberately. A model has no more ground
@@ -81,27 +81,27 @@ The `cvloom check` output and the `check_cv` MCP tool tag every finding with its
 
 The strongest parseability signal is the structure of the **rendered PDF** itself. cvloom
 renders HTML → PDF via WeasyPrint, which produces a real text layer, a single-column,
-standard-headed layout, and a tagged structure tree — see *cvloom emits tagged PDFs*
+standard-headed layout, and a tagged structure tree. See *cvloom emits tagged PDFs*
 under [what the templates actually do](#what-the-templates-actually-do-measured) for what
 that contains and what it is worth.
 
 Three PDF properties get conflated in discussions of ATS compatibility, and only the
 first has anything to do with parsing:
 
-- **Tagged PDF** — a `/StructTreeRoot` stating the document's logical reading order
+- **Tagged PDF**: a `/StructTreeRoot` stating the document's logical reading order
   instead of leaving it to be inferred from glyph coordinates. This is the one that
   matters for a parser, and cvloom emits it. Its measured value is narrower than it
   sounds: poppler and pdfminer ignore the structure tree entirely, so tagging buys
   nothing with them. It is what makes the document correct for tag-aware consumers.
-- **PDF/A** — an *archival* conformance standard: embedded fonts, no encryption, a
+- **PDF/A**: an *archival* conformance standard: embedded fonts, no encryption, a
   colour profile, XMP metadata. Nothing in it concerns reading order, and no part of it
   makes a document easier to parse. It is not an ATS concern.
-- **PDF/UA-1** — an *accessibility* conformance standard, built on tagging. Real value
+- **PDF/UA-1**: an *accessibility* conformance standard, built on tagging. Real value
   for screen readers. No ATS reads it.
 
 So the honest limitation is not the file format. It is the layer above: cvloom measures
 what a PDF's **text layer** yields, exhaustively and under five extractors. It does not
-measure how any particular ATS then maps that text into structured fields — whether
+measure how any particular ATS then maps that text into structured fields: whether
 `Acme Corp` lands in `company` and `2019-04` in `start_date`. That is per-vendor,
 closed, and unmeasurable from here. A document can extract perfectly and still be mapped
 badly, and nothing in this page claims otherwise.
@@ -109,7 +109,7 @@ badly, and nothing in this page claims otherwise.
 ## What the templates actually do (measured)
 
 The claims above are checkable, so they are checked. Each template is rendered to PDF and the
-text layer pulled back out — the step every ATS runs first — with **five** extractors that work
+text layer pulled back out (the step every ATS runs first) with **five** extractors that work
 differently:
 
 - **construction** reads the page content stream in paint order, applying no layout analysis at
@@ -121,7 +121,7 @@ differently:
   Python document pipelines.
 - **pdfminer.six** re-lays out characters itself. Pure Python, and the engine behind a lot of
   Python resume tooling.
-- **structure** follows the `/StructTreeRoot` tag tree — the reading order the PDF standard
+- **structure** follows the `/StructTreeRoot` tag tree, the reading order the PDF standard
   actually defines, and the one accessibility tooling uses.
 
 None of them *is* an ATS. Agreement between engines that read the document by different means
@@ -142,11 +142,11 @@ Text layer, 198 rendered token(s):
   structure     198/198  100.0%
 ```
 
-When an engine does lose a word, its row names it — `(lost: ångström)` — so you know
+When an engine does lose a word, its row names it, `(lost: ångström)`, so you know
 which word and which reader, not just that the count dropped.
 
 **Two different failures are reported separately, because the fixes are different.** A word
-*no* engine found was never painted on the page — the template does not render that field —
+*no* engine found was never painted on the page (the template does not render that field),
 so it is reported against the template and left out of every engine's denominator:
 
 ```
@@ -180,7 +180,7 @@ markup.
 (`Ångström-Muñoz`, `Universität Tübingen`, `Ærø`), Cyrillic, ligature bait (`office`,
 `affluent`, `Difficult`, `flying`, `fjord`), curly quotes and `×`, and requires every token
 back from every engine on every single-column template. A second fixture builds under
-`locale: es` and checks the pack's own headings survive — the stricter case, because most
+`locale: es` and checks the pack's own headings survive, the stricter case, because most
 templates set `text-transform: uppercase` on `h2` and WeasyPrint applies the transform
 before emitting glyphs, so the pack's `Formación` reaches the text layer as `FORMACIÓN`,
 and `Ó` is subset separately from `ó`.
@@ -206,7 +206,7 @@ skill containing PA, AV, AW, Ta, Wa or Vo was exposed. `font-kerning: none` on `
 
 **Small vertical gaps merge two lines.** pypdf infers a line break from the vertical delta
 between text runs; below roughly 0.3em of the heading's size it emits none. The 2px under
-the name welded it to the headline with no break between them — the worst field on
+the name welded it to the headline with no break between them, the worst field on
 the page to corrupt. Every heading gap is now expressed in `em` so it scales with the
 template's type size instead of clearing the threshold at one size and missing at another.
 
@@ -258,7 +258,7 @@ on how long the user's bullets are:
 | ~95 chars (cross the band) | 0 | 0 | 0 | 0 | 0 |
 
 Long bullets reach far enough right to break the band up; short ones leave it clean. That makes
-it a property of what the user writes, not of the template — a CV that parses today starts
+it a property of what the user writes, not of the template: a CV that parses today starts
 failing when its author tightens a bullet. No CSS setting fixes it: capping the header width
 fails too, because the gap grows back whenever a job title is short.
 
@@ -267,18 +267,18 @@ Three things were measured and ruled out along the way:
 - **The producer is irrelevant.** WeasyPrint, headless Chrome and a hand-written PDF give
   identical results.
 - **Text-run structure is irrelevant.** Emitting the title and date as one `TJ` run with an
-  internal offset — what a Word tab stop does — extracts exactly like two separate text
+  internal offset (what a Word tab stop does) extracts exactly like two separate text
   objects, given the same glyph positions.
 - **Tagging does not help these engines.** cvloom emits tagged PDFs (see below) and poppler and
   pdfminer ignore the structure tree entirely.
 
-The one construct that does work is filling the band with glyphs — a dot leader scores 0 under
+The one construct that does work is filling the band with glyphs: a dot leader scores 0 under
 every engine in a hand-built PDF. It is not used because no CSS implementation reproduces it:
 floating or flexing the date to the margin puts it in a separate paint pass, which fixes
 poppler and pdfminer and breaks construction order and pypdf instead.
 
-`cv/sidebar-compact` still right-aligns its dates. It is rated caution for a separate reason
-and is not intended for a portal.
+`cv/sidebar-compact` puts the date on its own line, directly under the title. It is rated caution
+for its two columns and is not intended for a portal.
 
 **cvloom emits tagged PDFs.** `pdf_tags=True` gives the document a `/StructTreeRoot`, so its
 logical reading order is stated rather than inferred: headings arrive as `/H1`, `/H2` and
@@ -293,7 +293,7 @@ Two constraints are enforced by tests:
   `div.section-title` looks identical on the page and reaches the structure tree as an
   anonymous `/Div`.
 - Every date reads back inside its own entry, under all five engines, on multi-page documents,
-  with short bullets — the worst case.
+  with short bullets, the worst case.
 
 **A project can declare a conformance variant on top of that.** `cvloom.yaml`:
 
@@ -302,12 +302,12 @@ pdf:
   variant: pdf/ua-1   # optional; absent = a tagged PDF declaring nothing
 ```
 
-Absent by default, because it buys nothing for parsing — the tagged structure tree above is
+Absent by default, because it buys nothing for parsing: the tagged structure tree above is
 the part a parser can use, and a variant adds conformance metadata for accessibility and
 archival consumers. A test asserts that declaring one moves no glyph and changes no structure
 tree; if it ever did, this would be a parseability setting wearing a metadata label.
 
-Five values are accepted — `pdf/ua-1`, `pdf/a-2b`, `pdf/a-2u`, `pdf/a-3b`, `pdf/a-3u` — and
+Five values are accepted (`pdf/ua-1`, `pdf/a-2b`, `pdf/a-2u`, `pdf/a-3b`, `pdf/a-3u`), and
 the list is short because every one of them passes veraPDF on all six shipped templates.
 `scripts/check_pdf_conformance.py` runs that matrix in CI and reads its variant list from the
 schema, so a variant cannot be offered without a conformance run behind it. Three WeasyPrint
@@ -317,17 +317,17 @@ out `cv/timeline-clean`'s radial shadings and `cv/sidebar-compact`'s soft masks;
 print-oriented `pdf/x-*` set.
 
 PDF/A also needs an sRGB output intent and a file identifier, which WeasyPrint does not write
-by default — without them a `pdf/a-2b` build declares conformance and then fails validation.
+by default: without them a `pdf/a-2b` build declares conformance and then fails validation.
 cvloom sets both whenever a PDF/A level is asked for, since they are requirements of the
 standard rather than choices.
 
 Ratings are derived, not judged. Each template is built and read back with every
 installed engine, and the rating follows from how many of them find a defect:
 
-- **✅ safe** — no engine finds one.
-- **⚠️ caution** — some engines do and some do not, or only some content triggers it. Minor
+- **✅ safe**: no engine finds one.
+- **⚠️ caution**: some engines do and some do not, or only some content triggers it. Minor
   flags such as alignment artefacts land here.
-- **❌ unsafe** — every engine finds one, whatever the content. Nothing reads it correctly.
+- **❌ unsafe**: every engine finds one, whatever the content. Nothing reads it correctly.
 
 `tests/test_ats_ratings.py` re-derives every rating on each run and fails if a declared
 rating and the measured one disagree, in either direction.
@@ -351,20 +351,20 @@ presence, ownership, and order.
 These ratings are not just prose: they live in `cvloom/templates_meta.py`, `cvloom
 list-templates` prints them, and `build` and `check` both print the caveat for any
 template not rated safe. That matters because the failure is invisible from the
-artefact the user is looking at — the PDF renders beautifully, and it is the copy
+artefact the user is looking at: the PDF renders beautifully, and it is the copy
 the ATS makes of it that is scrambled.
 
 ## Aligned skills columns
 
 A skills section reads fastest when the values line up in a column, and the three
-design-led templates align them. This looked like an unavoidable trade at first — the
+design-led templates align them. This looked like an unavoidable trade at first: the
 whitespace doing the aligning is what an extractor reads as a column boundary, so a short
 label comes back on its own line ahead of its values. That much is cosmetic: the order is
 preserved and nothing is lost.
 
 The real defect was next to it and easy to miss. The gutter is CSS padding, so when a
 label fills its cell there is no character at all between it and the first value, and
-pypdf emitted `CloudOpsAWS` — category and skill fused into one token that no keyword
+pypdf emitted `CloudOpsAWS`: category and skill fused into one token that no keyword
 search will ever match. The fix is a colon after every label: it costs nothing visually,
 it is what a labelled list conventionally looks like, and it guarantees a separator every
 tokeniser splits on regardless of how wide the label is.
@@ -375,7 +375,7 @@ whose whole purpose is to hold under content shapes nobody measured.
 
 ## Contact icons
 
-Four of the design-led templates put a small mark beside each contact field — envelope,
+Four of the design-led templates put a small mark beside each contact field: envelope,
 smartphone, globe, and the LinkedIn/GitHub/website marks. The mark is derived from the URL,
 not authored in `basics.yaml`: `links.network_of()` already answers which network a URL
 belongs to, and a hand-written `icon:` field would be a second answer nothing could validate
@@ -383,12 +383,12 @@ against the first. An unrecognised host gets the generic web mark.
 
 They are inline SVG, and that is the only form that works. An emoji or an icon-font glyph is
 a character, so an extractor reads it as part of the address next to it, and an icon font's
-Private Use Area codepoints come back as garbage — it would also drag a network dependency
+Private Use Area codepoints come back as garbage; it would also drag a network dependency
 into templates that currently need none. An SVG path is geometry and puts nothing in the
 text layer at all.
 
 **What they cost is grouping.** Each mark opens about 1.25em of blank space inside the
-contact line, and pdfminer and poppler read a gap that size as a box boundary — the same
+contact line, and pdfminer and poppler read a gap that size as a box boundary, the same
 effect the right-aligned dates had. The contact line therefore comes back out of the PDF as
 several boxes rather than one, sometimes ordered differently than it was written. Every
 address, the email and the phone still extract as one uninterrupted token, which is what a
@@ -406,7 +406,7 @@ whose rating an ornament would cost does not get the ornament.
 **`cv/executive-dark` carries one caveat.** With marks present, poppler emits one contact
 field after the first work entry rather than in the header. The value is intact and
 parseable, it is simply displaced. Removing the flex layout from its header does not fix
-this — it only changes which field moves — so this too is the gap rather than the layout.
+this (it only changes which field moves), so this too is the gap rather than the layout.
 
 **The fields are `white-space: nowrap`, and the separator is deliberately exempt.** A mark
 left at the end of a line with its address on the next reads as a rendering bug, and a URL
@@ -425,7 +425,7 @@ break opportunity in WeasyPrint and puts the overflow back.
 
 `cv/ats-clean` and `cv/academic` use an ASCII `|` between contact fields where the
 design-led templates use a middot. Every separator extracts cleanly from a WeasyPrint PDF,
-so this is not about extraction — a non-ASCII glyph depends on the embedded font subset
+so this is not about extraction: a non-ASCII glyph depends on the embedded font subset
 carrying it, and these are the two templates whose purpose is to hold under conditions
 nobody measured. `tests/test_renderer.py` enforces it.
 
@@ -443,7 +443,7 @@ job is split from its own bullets.
 `cv/sidebar-compact` can extract with sidebar content in the middle of the work history: a
 certification between two bullets of the same job, for instance. A sidebar long enough to reach
 page two does this under every engine, because its tail comes before the rest of the main column. This is the documented failure mode for
-two-column resumes generally — it is not a bug in this template so much as what two columns
+two-column resumes generally: it is not a bug in this template so much as what two columns
 *are* once the layout is flattened back to text.
 
 It is kept because it is genuinely the best-looking option for a personal site, a PDF attached
@@ -454,14 +454,14 @@ it. **Do not upload it to an ATS portal.** Use `cv/ats-clean` there.
 
 `modern-single` and `sidebar-compact` pull Lato, `timeline-clean` pulls Inter, and
 `executive-dark` pulls Source Sans 3, all from Google Fonts at render time. The fonts do embed as subsets in the PDF, so extraction is
-unaffected — but the build needs network access, it silently falls back to Arial offline (which
+unaffected, but the build needs network access, it silently falls back to Arial offline (which
 changes pagination), and it discloses the build to a third party. `ats-clean` and `academic`
 use system fonts only and are unaffected.
 
 
 ## How to use this in practice
 
-- Run `cvloom check` to fix **writing** and **structure** issues — these help every reader.
+- Run `cvloom check` to fix **writing** and **structure** issues: these help every reader.
 - Run `cvloom match --jd <job.txt>` per application to close **keyword-coverage** gaps against
   the specific role.
 - Keep the layout simple (the default single-column templates) for **parseability**; avoid

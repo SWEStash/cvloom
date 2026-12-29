@@ -14,15 +14,15 @@ uv run cvloom check --profile NAME
 
 Each finding includes:
 
-- **Rule ID** — a stable identifier (e.g. `wl-001`)
-- **Category** — one of `writing`, `structure`, or `ats-parse` (see below)
-- **Section** — which CV section triggered the finding
-- **Entry** — the company, institution, or project name
-- **Message** — what was detected
-- **Fix hint** — actionable suggestion for resolving the issue
+- **Rule ID**: a stable identifier (e.g. `wl-001`)
+- **Category**: one of `writing`, `structure`, or `ats-parse` (see below)
+- **Section**: which CV section triggered the finding
+- **Entry**: the company, institution, or project name
+- **Message**: what was detected
+- **Fix hint**: actionable suggestion for resolving the issue
 
 The command exits with code **1** if any issues are found, and **0** if the profile is clean.
-Hidden sections (`show_sections: false`) are skipped — the linter only checks content that
+Hidden sections (`sections: {projects: false}` in the profile) are skipped: the linter only checks content that
 would appear in the rendered CV.
 
 ### On categories, and why there is no single "ATS score"
@@ -35,12 +35,12 @@ description, and there is no public ground-truth to calibrate against. See the
 
 | Category | What it measures | Honest claim |
 |---|---|---|
-| `writing` | Writing quality — voice, verbs, quantification, tense, buzzwords, readability | Correlates with recruiter/human preference |
-| `structure` | Document structure & completeness — counts, lengths, links, page budget | Helps both humans and parsers scan the CV |
+| `writing` | Writing quality: voice, verbs, quantification, tense, buzzwords, readability | Correlates with recruiter/human preference |
+| `structure` | Document structure & completeness: counts, lengths, links, page budget | Helps both humans and parsers scan the CV |
 | `ats-parse` | Signals that specifically affect ATS parsing / keyword pickup | Reduces the most common ATS failure modes |
 
 Parseability of the *rendered PDF* (tagged text, single-column, standard headings) is a
-**rendering** concern and is tracked separately — see the ATS-readiness doc.
+**rendering** concern and is tracked separately; see the ATS-readiness doc.
 
 ## Quick Reference
 
@@ -52,7 +52,7 @@ Parseability of the *rendered PDF* (tagged text, single-column, standard heading
 | `wl-004` | weak-action-verbs       | writing    | warning    | all     | work, education, projects  | Highlights starting with weak verbs/phrases |
 | `wl-005` | highlight-length        | writing    | warning    | all     | work, education, projects  | Highlights shorter than 8 or longer than 25 words (`en`; see Locales) |
 | `wl-006` | bullet-count            | structure  | warning    | all     | work                       | Fewer than 3 or more than 8 highlights per role |
-| `wl-007` | first-person            | writing    | warning    | `en` `es` | work, projects, basics     | Explicit first-person pronouns — the set differs per language |
+| `wl-007` | first-person            | writing    | warning    | `en` `es` | work, projects, basics     | Explicit first-person pronouns; the set differs per language |
 | `wl-008` | vague-buzzwords         | writing    | warning    | all     | work, projects, basics     | Overused vague terms (e.g. "motivated", "proactive") |
 | `wl-009` | skill-count             | structure  | warning    | all     | skills                     | Fewer than 8 or more than 25 total skills |
 | `wl-010` | profile-links           | structure  | warning    | all     | contact                    | No LinkedIn or GitHub link present |
@@ -63,7 +63,7 @@ Parseability of the *rendered PDF* (tagged text, single-column, standard heading
 | `wl-015` | action-result           | writing    | suggestion | all     | work, projects             | Metric present but no result-framing phrase |
 | `wl-016` | readability             | writing    | suggestion | `en`    | work, projects             | Flesch-Kincaid grade outside target range 6–12 |
 | `wl-017` | tech-mentions-in-work   | ats-parse  | suggestion | all     | work                       | Work entry highlights mention no skill item |
-| `wl-018` | education-size          | structure  | warning    | all     | education                  | More than 6 education entries — degrees and short courses rendering with equal weight |
+| `wl-018` | education-size          | structure  | warning    | all     | education                  | More than 6 education entries: degrees and short courses rendering with equal weight |
 | `wl-019` | chronological-order     | structure  | warning    | all     | all dated sections         | A section not ordered newest-first |
 | `wl-020` | date-sanity             | ats-parse  | warning    | all     | all dated sections         | End before start, dates in the future, expired credentials |
 | `wl-021` | unfilled-placeholders   | structure  | warning    | all     | basics, all entry sections | Scaffold placeholders (e.g. `[Company Name]`) left in the content |
@@ -82,15 +82,15 @@ the document: a CV written in Spanish is graded by Spanish rules, not by English
 heuristics applied to Spanish text.
 
 The **Locales** column above says which languages a rule has an implementation
-for. `all` means the rule's logic carries no language — dates, counts, ordering,
-duplicate links — and it runs everywhere unchanged. The rest fall into three
+for. `all` means the rule's logic carries no language (dates, counts, ordering,
+duplicate links), and it runs everywhere unchanged. The rest fall into three
 groups:
 
 **Ported.** Same logic, different data. `wl-003`, `wl-004`, `wl-008` and `wl-015`
 carry a lexicon per language; `wl-005`, `wl-011` and `wl-014` carry thresholds.
 The word counts in the table above are the `en` values. Spanish uses 10/30 for
 highlights and 24/95 for the summary, scaled by a ratio measured from matched
-English and Spanish renders of the same CV through the same template — the same
+English and Spanish renders of the same CV through the same template. The same
 measurement puts about 22% *more* words on a Spanish page, since the expansion
 arrives as more short function words rather than as more page.
 
@@ -103,7 +103,7 @@ look for rather than how to judge them.
 - `wl-007` **inverts** in Spanish. Spanish is pro-drop, so the subject lives in
   the conjugation and `Lideré la migración` is correct CV style. Only an explicit
   `yo / mi / mis / mí` is a flaw, and the clitic `me` (`me encargué de`) is
-  excluded — carrying English's `me` across would flag most well-formed Spanish
+  excluded: carrying English's `me` across would flag most well-formed Spanish
   bullets in a document.
 - `wl-001` adds the *pasiva refleja* (`se implementó`), which is more common in
   Spanish professional prose than the periphrastic `fue implementado` and has no
@@ -127,7 +127,7 @@ what ran and what did not, so a clean result never quietly means fewer rules:
 ```
 
 The lexicons themselves live in `cvloom/linter_locales/`, in Python rather than in
-a file you edit. They are the tool's editorial judgement, not your configuration —
+a file you edit. They are the tool's editorial judgement, not your configuration:
 `section_titles` in the locale pack is content you own, a weak-verb list is not.
 
 ---
@@ -163,7 +163,7 @@ recruiters read active bullets as ownership of impact.
 
 **Category:** writing | **Sections checked:** work, projects | **Severity:** warning
 
-Flags an **entry** whose highlights contain no digits anywhere — one finding per role or
+Flags an **entry** whose highlights contain no digits anywhere: one finding per role or
 project, not one per bullet.
 
 **Basis:** quantified achievements are consistently rated more credible than unquantified
@@ -172,8 +172,8 @@ showing measurable impact*; it does not support requiring a number in every indi
 bullet. Reporting per bullet also buried every other rule under duplicates on exactly the
 CVs that needed those rules most. A single quantified highlight satisfies the rule.
 
-**Bad:** a role whose every bullet describes responsibilities — "Managed IT solution
-delivery", "Gathered requirements", "Administered databases" — with no outcome anywhere.
+**Bad:** a role whose every bullet describes responsibilities ("Managed IT solution
+delivery", "Gathered requirements", "Administered databases") with no outcome anywhere.
 
 **Good:** the same role with at least one bullet reading "Cut operating costs by 30%".
 
@@ -221,7 +221,7 @@ responsible for and say what you accomplished, improved or changed. That covers 
 
 The organisational-psychology literature reaches the same phrases from a different
 direction. Madera, Hebl & Martin (2009, *Journal of Applied Psychology* 94, 1591–1599)
-found that communal descriptions — "helpful", "kind" — predicted **lower** hireability
+found that communal descriptions ("helpful", "kind") predicted **lower** hireability
 ratings than agentic ones, and that the effect held when evaluators did not know the
 applicant's gender. Schmader, Whitehead & Wysocki (2007, *Sex Roles*) classify
 `responsib*` as a "grindstone" term, the category that co-occurs with *fewer* standout
@@ -230,7 +230,7 @@ résumés specifically, coding more than 2,500 of them from a job board, and fou
 language associated with lower perceived leadership ability and hireability.
 
 **That literature describes a bias, not a merit.** Its central finding is that communal
-language is penalised, and that women write more of it — so the effect it documents is
+language is penalised, and that women write more of it, so the effect it documents is
 about how applications are *read*, not about how good the work was. cvloom flags these
 openers because they cost the user something in a process the user does not control. It is
 worth being explicit that this is the reason, rather than implying the flagged phrasing is
@@ -238,7 +238,7 @@ inferior writing.
 
 **Not evenly sourced, and deliberately recorded that way.** *was involved in* has no
 direct source in either line of evidence; it is kept as the passive-involvement archetype
-that *participated in* and *worked on* are attested forms of, at low cost — the fix is
+that *participated in* and *worked on* are attested forms of, at low cost: the fix is
 always available and never changes a claim's truth. Anything asserting a specific
 percentage lift from action verbs was excluded: that figure circulates widely on
 resume-advice sites with no primary study behind it.
@@ -246,7 +246,7 @@ resume-advice sites with no primary study behind it.
 **`contributed to` was removed** (and `colaboré en` / `contribuí a` with it). No career
 office in the sources above names it, and it is the *accurate* description of genuine team
 work. Flagging it told users their truthful framing was a defect, and the only way to
-clear the finding was to claim more sole credit than they had — which contradicts
+clear the finding was to claim more sole credit than they had, which contradicts
 cvloom's own grounding position that a weak but true CV beats a strong invented one, and
 which behavioural interviewing is designed to expose anyway. Where the rule and the
 honesty contract conflicted, the rule was wrong.
@@ -259,7 +259,7 @@ honesty contract conflicted, the rule was wrong.
 
 The hint names no verbs, unlike `wl-001`'s. It is rendered into the AI layer's context on
 every finding, so a list of five suggested verbs here would be five verbs pushed at every
-user of every cvloom project — and the University of Colorado Boulder's career service
+user of every cvloom project, and the University of Colorado Boulder's career service
 reports that exactly this has already happened to the most-recommended ones: recruiters
 "often see the same action words on a resume — led, responsible for, managed. And quite
 frankly, they have lost their meaning." Naming the shape leaves the vocabulary to the
@@ -271,8 +271,8 @@ writer.
 
 **Category:** writing | **Sections checked:** work, education, projects | **Severity:** warning
 
-- **Too short:** fewer than 8 words — lacks context, impact, or specificity.
-- **Too long:** more than 25 words — hard to scan; split or tighten.
+- **Too short:** fewer than 8 words: lacks context, impact, or specificity.
+- **Too long:** more than 25 words: hard to scan; split or tighten.
 
 **Basis:** the 8–25 word band keeps bullets skimmable while carrying enough context; extreme
 lengths reduce readability either way.
@@ -283,8 +283,8 @@ lengths reduce readability either way.
 
 **Category:** structure | **Sections checked:** work | **Severity:** warning
 
-- **Too few:** fewer than 3 highlights per work entry — insufficient detail for the role.
-- **Too many:** more than 8 highlights — dilutes focus; cut the weakest bullets.
+- **Too few:** fewer than 3 highlights per work entry: insufficient detail for the role.
+- **Too many:** more than 8 highlights: dilutes focus; cut the weakest bullets.
 
 **Basis:** structural convention that keeps each role substantiated without overwhelming the
 reader (and keeps the document a scannable length).
@@ -297,14 +297,14 @@ reader (and keeps the document a scannable length).
 
 Flags uses of: `I`, `my`, `me`, `mine`, `myself` (case-insensitive).
 
-**Basis:** the implied-first-person resume convention — bullets omit the subject pronoun.
+**Basis:** the implied-first-person resume convention: bullets omit the subject pronoun.
 
 **Bad:** "I led a team of 5 engineers to deliver the API."
 
 **Good:** "Led a team of 5 engineers to deliver the API."
 
 **In Spanish**, the rule is inverted rather than translated. Spanish is pro-drop,
-so `Lideré un equipo de 5 ingenieros` is correct — the subject is in the verb.
+so `Lideré un equipo de 5 ingenieros` is correct: the subject is in the verb.
 Only an explicit `yo / mi / mis / mí` fires, and the clitic `me` never does:
 `Me encargué de la plataforma` is idiomatic and clean.
 
@@ -328,10 +328,10 @@ persuasive and are routinely flagged by resume guides.
 
 **Category:** structure | **Sections checked:** skills (all categories combined) | **Severity:** warning
 
-- **Too few:** fewer than 8 total skills — sparse; add relevant tools and technologies.
-- **Too many:** more than 25 total skills — overwhelming; keep only job-relevant items.
+- **Too few:** fewer than 8 total skills: sparse; add relevant tools and technologies.
+- **Too many:** more than 25 total skills: overwhelming; keep only job-relevant items.
 
-**Basis:** a completeness heuristic — too few looks thin, too many reads as unfocused keyword
+**Basis:** a completeness heuristic: too few looks thin, too many reads as unfocused keyword
 stuffing.
 
 ---
@@ -359,7 +359,7 @@ Estimates page count as total words ÷ 500. Warns if estimated pages > 3. Skippe
 `cv/academic` template (academic CVs may be longer).
 
 **Basis:** ResumeGo's simulation with 482 recruiters over 7,712 resume choices found
-two-page resumes preferred 2.3x over one-page overall, and 2.9x at managerial level — so
+two-page resumes preferred 2.3x over one-page overall, and 2.9x at managerial level, so
 the ceiling is set where length starts to cost attention rather than at the folk
 one-page rule. `cvloom build` warns at the same threshold.
 
@@ -398,7 +398,7 @@ The check looks at the first word of each highlight.
 
 **In Spanish**, `wl-013` is a different rule under the same id: **style
 consistency**. A Spanish CV may use infinitive bullets (`Diseñar y mantener la
-plataforma`) or first-person preterite ones (`Diseñé y mantuve la plataforma`) —
+plataforma`) or first-person preterite ones (`Diseñé y mantuve la plataforma`);
 both are conventional, and neither is a defect. Mixing them within one role is.
 Present-vs-past does not transfer, because the tense of a Spanish bullet is not
 tied to whether the role is current.
@@ -413,8 +413,8 @@ tied to whether the role is current.
 
 **Category:** structure | **Sections checked:** basics summary | **Severity:** warning
 
-- **Too short:** fewer than 20 words — insufficient to convey value proposition.
-- **Too long:** more than 80 words — too dense; recruiters skim summaries.
+- **Too short:** fewer than 20 words: insufficient to convey value proposition.
+- **Too long:** more than 80 words: too dense; recruiters skim summaries.
 
 **Basis:** the 20–80 word band matches how recruiters skim a summary block.
 
@@ -430,9 +430,9 @@ phrase such as "enabling", "resulting in", "saving", "driving", "reducing", "imp
 **Basis:** the "action → result" bullet structure links effort to business impact, which
 resume guidance consistently recommends.
 
-**Bad:** "Refactored the codebase, reducing lines by 40%."
+**Bad:** "Removed 40% of the lines in the billing codebase."
 
-**Good:** "Refactored the codebase, reducing lines by 40% and enabling 3× faster deploys."
+**Good:** "Removed 40% of the lines in the billing codebase, enabling 3× faster deploys."
 
 ---
 
@@ -443,16 +443,16 @@ resume guidance consistently recommends.
 Calculates the Flesch-Kincaid Grade Level for each highlight (treated as a single sentence).
 Flags highlights outside the target range of grade 6–12.
 
-- **Grade > 12:** sentence is too complex — too many polysyllabic words or the highlight is
+- **Grade > 12:** sentence is too complex: too many polysyllabic words or the highlight is
   too long. Simplify vocabulary or split into two bullets.
-- **Grade < 6:** sentence is too simple — too short or uses only monosyllabic words.
+- **Grade < 6:** sentence is too simple: too short or uses only monosyllabic words.
   Add a metric, scope, or result to increase substance.
 
 **Basis:** Flesch-Kincaid is a well-established readability metric; the 6–12 band keeps bullets
 accessible without being simplistic.
 
 **English only.** Spanish readability is measured by Fernández Huerta or INFLESZ,
-which are *ease* scores on a different scale — the 6–12 grade band does not
+which are *ease* scores on a different scale: the 6–12 grade band does not
 translate, and choosing a band for Spanish CV prose is a calibration question of
 its own. `check` reports the rule as skipped rather than running it anyway.
 
@@ -508,7 +508,7 @@ Fires when a section's entries are not ordered newest-first. Ranking uses the se
 date fields: `end_date` (falling back to `start_date`) for work, education and projects,
 `date` for certifications and awards, and `release_date` for publications. An explicit
 `Present` outranks every real date. Entries with no parseable date are ignored, and
-`languages` — which has no chronology — is skipped entirely.
+`languages` (which has no chronology) is skipped entirely.
 
 **Basis (structure):** cvloom renders entries in the order it loads them and never sorts by
 date, so ordering is entirely the author's. Reverse-chronological is the convention readers
@@ -532,16 +532,16 @@ newest sorts first.
 
 Flags three impossible or misleading date conditions:
 
-1. **End before start** — an entry whose `end_date` precedes its `start_date`.
-2. **Future dates** — any date later than the current month.
-3. **Expired credentials** — a certification whose `expiry_date` has passed.
+1. **End before start**: an entry whose `end_date` precedes its `start_date`.
+2. **Future dates**: any date later than the current month.
+3. **Expired credentials**: a certification whose `expiry_date` has passed.
 
 A bare `YYYY` resolves to December when it closes a range and January when it opens one, so
 `2020` – `2020-05` is not misread as ending before it starts. `Present` is never a violation.
 
 **Basis (ats-parse):** parsers compute tenure from these fields; a negative range can cause an
 entry to be dropped or its dates mis-assigned. Expired credentials are a separate,
-human-facing problem — many vendor certifications lapse (AWS certifications, for instance, are
+human-facing problem: many vendor certifications lapse (AWS certifications, for instance, are
 valid for three years), and presenting a lapsed one as current is a credibility risk under
 scrutiny.
 
@@ -556,17 +556,17 @@ alongside current credentials.
 
 **Category:** structure | **Sections checked:** basics + every entry section | **Severity:** warning
 
-Fires when bracketed placeholder text survives into the rendered CV — `[Company Name]`,
+Fires when bracketed placeholder text survives into the rendered CV: `[Company Name]`,
 `[N]`, `[X]%`, `[handle]`. Profile link URLs are scanned too, so a scaffolded
 `https://github.com/[handle]` is caught before it reaches a PDF. Markdown links are exempt:
 `[label](url)` is a link, not a placeholder.
 
 **Basis (structure):** `cvloom init` scaffolds placeholder content by design, and tailoring a
 CV per application means repeatedly half-filling entries. Nothing else in the pipeline stops a
-placeholder reaching the PDF you attach to an application — schema validation only checks
+placeholder reaching the PDF you attach to an application: schema validation only checks
 types, and every other rule reads placeholder text as ordinary prose.
 
-**Bad:** a generated PDF whose first role reads "VP Consulting Services — [Company Name]".
+**Bad:** a generated PDF whose first role reads "VP Consulting Services, [Company Name]".
 
 **Good:** every bracket either filled with real content or deleted along with its clause.
 
@@ -601,7 +601,7 @@ Fires when an entry's text contains an en dash (U+2013), em dash (U+2014) or min
 (U+2212).
 
 **Basis (ats-parse):** cvloom renders every date range and separator it controls as an ASCII
-hyphen, in every output format — HTML, PDF, DOCX, Markdown. A document that still mixes dash
+hyphen, in every output format: HTML, PDF, DOCX, Markdown. A document that still mixes dash
 characters is mixing them because the *content* does. A parser splitting `IEEE - CACIDI` on
 the separator has one character to handle; three is three chances to get it wrong. U+2013 also
 depends on the embedded font subset carrying the glyph.
@@ -619,16 +619,17 @@ depends on the embedded font subset carrying the glyph.
 Fires when an education entry sets `connector`, has both a `degree` and a `field`, and the
 connector is padded on neither side.
 
-**Basis (structure):** cvloom supplies no connecting word between degree and field — the
+**Basis (structure):** cvloom supplies no connecting word between degree and field: the
 right one is per entry, not per language (`Licenciatura en Informática`, but
 `Ingeniero Informático`). The entry's `connector` is therefore written **verbatim**, spacing
 included, which makes unquoted YAML a silent trap: `connector: in` loses its spaces and
 renders `BScinComputer Science`. Only a connector with no space on either side fuses both
-words, so punctuation such as `", "` — correct as `MSc, Computer Science` — does not fire.
+words, so punctuation such as `", "` (correct as `MSc, Computer Science`) does not fire.
 
 **Bad:** `connector: in` → `BScinComputer Science`
 
 **Good:** `connector: " in "` → `BSc in Computer Science`
+
 **Good:** `connector: ", "` → `MSc, Computer Science`
 
 **Fix hint:** Quote it with the spacing you want. Punctuation connectors need only the
@@ -640,7 +641,7 @@ trailing space.
 
 **Category:** writing | **Sections checked:** work, education, projects highlights, basics summary | **Severity:** warning | **Locale:** `es` only
 
-Flags a high-frequency CV term written without its accent — `gestion` for
+Flags a high-frequency CV term written without its accent: `gestion` for
 `gestión`, `analisis` for `análisis`, `tecnico` for `técnico`. The list is closed
 and every entry on it is a spelling that is not a Spanish word, so a match is a
 typo rather than a judgement call.
