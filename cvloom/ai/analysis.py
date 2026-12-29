@@ -197,8 +197,8 @@ def _length_line(report: trim.TrimReport) -> str:
     return line
 
 
-def _template_line(template_name: str) -> str:
-    info = templates_meta.info_for(template_name)
+def _template_line(template_name: str, *, is_packaged: bool) -> str:
+    info = templates_meta.info_for(template_name) if is_packaged else None
     if info is None:
         return f"template: {template_name} — not a packaged template; parse risk unknown"
     columns = "1 column" if info.columns == 1 else f"{info.columns} columns"
@@ -221,7 +221,7 @@ def _header(resolved: ResolvedProfile, findings: list[linter.LintFinding]) -> st
             "",
             _locale_line(resolved),
             _length_line(trim.analyze(resolved)),
-            _template_line(resolved.template_name),
+            _template_line(resolved.template_name, is_packaged=resolved.template_is_packaged),
             _findings_line(findings),
         ]
     )

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import click
 from rich.table import Table
 
 from cvloom import (
+    builder,
     config,
     linter,
     linter_locales,
@@ -117,7 +120,13 @@ def list_profiles() -> None:
 
 @cli.command("list-templates")
 def list_templates() -> None:
-    """List built-in templates with their PDF text-extraction rating."""
+    """List templates with their PDF text-extraction rating.
+
+    Inside a project, its own templates/ directory is listed too.
+    """
+    own = builder.project_templates(_root())
+    names = renderer.list_templates(own)
+    packaged = [n for n in names if renderer.is_packaged(n, own)]
     table = Table(show_header=True, header_style="bold", box=None, padding=(0, 1))
     table.add_column("Template")
     table.add_column("Cols", justify="right")
@@ -125,10 +134,10 @@ def list_templates() -> None:
     table.add_column("Fonts")
     table.add_column("Notes")
 
-    for name in renderer.list_templates():
-        meta = templates_meta.info_for(name)
+    for name in names:
+        meta = templates_meta.info_for(name) if name in packaged else None
         if meta is None:
-            table.add_row(name, "—", "[dim]unrated[/dim]", "—", "")
+            table.add_row(name, "—", "[dim]unrated[/dim]", "—", _origin_note(name, own))
             continue
         table.add_row(
             f"[bold]{name}[/bold]",
@@ -144,15 +153,24 @@ def list_templates() -> None:
         "every ATS runs first. It is a property of the layout, not of your writing, "
         "so `cvloom check` does not cover it.[/dim]"
     )
-    for name in renderer.list_templates():
+    for name in packaged:
         meta = templates_meta.info_for(name)
         if meta is not None and meta.caveat:
             _console.print(f"\n[dim]{name}:[/dim] {meta.caveat}")
 
-    _print_suggested_titles()
+    _print_suggested_titles(packaged)
 
 
-def _print_suggested_titles() -> None:
+def _origin_note(name: str, own: Path) -> str:
+    """Say where an unrated template comes from, when the project had a hand in it."""
+    if not (own / f"{name}.html.j2").exists():
+        return "" if renderer.is_packaged(name, own) else "Uses this project's base.html.j2."
+    if renderer.template_exists(name):
+        return "From this project; replaces the built-in."
+    return "From this project."
+
+
+def _print_suggested_titles(names: list[str]) -> None:
     """Print each template's suggested headings as a pasteable profile block.
 
     Section headings come from the locale pack, one flat default per key, and a
@@ -163,7 +181,7 @@ def _print_suggested_titles() -> None:
     """
     suggesting = [
         (name, info)
-        for name in renderer.list_templates()
+        for name in names
         if (info := templates_meta.info_for(name)) is not None and info.suggested_titles
     ]
     if not suggesting:

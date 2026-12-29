@@ -549,7 +549,7 @@ cvloom init [OPTIONS]
 │   ├── contact.yaml
 │   └── cover-letters/
 ├── dist/
-├── templates/            # not read by the CLI yet; see Custom Templates
+├── templates/            # your own templates (optional)
 └── .github/
     └── workflows/
         └── publish-cv.yml
@@ -694,14 +694,14 @@ means the profile uses every entry in every section.
 
 ## `list-templates`
 
-List the built-in templates with how each one survives PDF text extraction.
+List the available templates with how each one survives PDF text extraction.
 
 ```bash
 cvloom list-templates
 ```
 
-This command takes no options. It reads the packaged templates, so it works outside a
-project directory.
+This command takes no options. It works anywhere; inside a project, the templates in its
+`templates/` directory are listed too, as `unrated`.
 
 ### Sample Output
 

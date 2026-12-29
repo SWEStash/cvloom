@@ -512,9 +512,8 @@ of the few things an ATS genuinely tries to parse, so the character is the same 
 
 ### Custom templates
 
-The CLI loads only the templates shipped in the package; it does not read a project's `templates/`
-directory. Using a template of your own needs a checkout of cvloom. See
-[Custom Templates](../dev/custom-templates.md).
+Save a Jinja2 template in your project's `templates/` directory and use it by its path:
+`templates/cv/mine.html.j2` is `cv/mine`. See [Custom Templates](../dev/custom-templates.md).
 
 ---
 

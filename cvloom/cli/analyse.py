@@ -57,7 +57,7 @@ def check(profile: str) -> None:
     root = _root()
     resolved = _resolve(root, profile, public=True)
     findings = linter.lint(resolved)
-    _warn_template_parse_risk(resolved.template_name)
+    _warn_template_parse_risk(resolved)
     coverage = _lint_coverage(resolved.locale.code)
     if not findings:
         _console.print("[green]✓ No writing issues found.[/green]")

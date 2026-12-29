@@ -250,9 +250,9 @@ Applies profile overlays after loading. Three overlay types:
 
 ### `renderer.py`
 
-Jinja2 environment with `StrictUndefined`. Templates load from one directory: `cvloom/templates/` in the package, unless the caller passes `templates_dir`. A project's own `templates/` directory is not searched.
+Jinja2 environment with `StrictUndefined`. Templates load from `templates_dir` first, when the caller passes one, then from `cvloom/templates/` in the package. `builder.resolve_project()` and `build_project()` pass the project's `templates/`. The environment is Jinja's sandboxed one, because an MCP call can name any project root.
 
-`render_template(template_name, context, templates_dir=None, locale=None)` renders one template with the context `builder.build()` assembles. `template_exists(name)` and `list_templates()` back the "template not found" error and `cvloom list-templates`.
+`render_template(template_name, context, templates_dir=None, locale=None)` renders one template with the context `builder.build()` assembles. `template_exists()` and `list_templates()` back the "template not found" error and `cvloom list-templates`. `is_packaged()` says whether a template renders exactly as shipped; when it does not, `ResolvedProfile.template_is_packaged` is false and no rating from `templates_meta` applies.
 
 ### `filters.py`
 
@@ -381,6 +381,7 @@ class ResolvedProfile:
     section_titles: dict[str, str]   # heading overrides; empty = the locale's wording stands
     show_durations: bool             # write tenure after work date ranges
     locale: LocalePack               # document-facing locale pack
+    template_is_packaged: bool       # False when the project supplies the template
 ```
 
 ### `BuildResult`

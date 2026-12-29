@@ -106,7 +106,7 @@ this naming convention:
 - **pyproject.toml:** include `cvloom-template` as a keyword for discoverability
 - **Required:** a render test, a CHANGELOG entry, and a README with a screenshot
 
-cvloom does not load templates from other packages: users copy the file into a checkout. The
+cvloom does not load templates from other packages: users copy the file into their project's `templates/`. The
 convention only makes community templates easy to find.
 
 ## Adding a linter rule

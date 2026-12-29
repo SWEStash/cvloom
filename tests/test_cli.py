@@ -640,7 +640,7 @@ def test_risky_template_recommends_the_docx_export(capsys: pytest.CaptureFixture
     """
     from cvloom.cli import _warn_template_parse_risk
 
-    _warn_template_parse_risk("cv/sidebar-compact")
+    _warn_template_parse_risk(make_resolved(template_name="cv/sidebar-compact"))
     out = capsys.readouterr().out
     assert "parses with caveats" in out
     assert "docx" in out.lower()
@@ -649,7 +649,7 @@ def test_risky_template_recommends_the_docx_export(capsys: pytest.CaptureFixture
 def test_safe_template_says_nothing(capsys: pytest.CaptureFixture[str]) -> None:
     from cvloom.cli import _warn_template_parse_risk
 
-    _warn_template_parse_risk("cv/ats-clean")
+    _warn_template_parse_risk(make_resolved(template_name="cv/ats-clean"))
     assert capsys.readouterr().out == ""
 
 

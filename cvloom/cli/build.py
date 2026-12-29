@@ -227,7 +227,7 @@ def _build_one(
             f"[yellow]Warning:[/yellow] Output exceeds {_MAX_PAGES} pages. "
             "Consider trimming content or using `select` to narrow sections."
         )
-    _warn_template_parse_risk(result.resolved.template_name)
+    _warn_template_parse_risk(result.resolved)
     if extract_text and result.pdf_path:
         _write_extracted_text(result.pdf_path, result.resolved)
 
