@@ -14,7 +14,7 @@
 /* Academic CV: education-first, serif body, dense layout */
 body { font-size: 10.5pt; }
 h2 {
-  font-size: 10.5pt;
+  font-size: 11.5pt;
   text-transform: uppercase;
   letter-spacing: .06em;
   color: var(--accent);
@@ -31,9 +31,9 @@ h2 {
 .entry { margin-bottom: 10px; }
 .entry-title { font-weight: 700; }
 .entry-org { font-style: italic; }
-.entry-meta { font-size: 9.5pt; }
+.entry-meta { font-size: 10pt; }
 .entry-date, .entry-duration, .entry-location { color: var(--muted); }
-.skills-row { margin-bottom: 4px; font-size: 9.5pt; }
+.skills-row { margin-bottom: 4px; font-size: 10pt; }
 .skills-row .cat { font-weight: 700; display: inline; }
 {% endblock %}
 
@@ -111,7 +111,7 @@ h2 {
 <h2>{{ section_title("publications") }}</h2>
 {% for pub in publications %}
 <div class="entry">
-  <div class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</div>
+  <h3 class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</h3>
   {% if pub.publisher or pub.identifier or pub.release_date %}
   <div><span class="entry-org">{{ pub.publisher }}</span>{% if pub.publisher and pub.identifier %}, {% endif %}{% if pub.identifier %}<span class="entry-location">{{ pub.identifier }}</span>{% endif %}{% if pub.release_date %}, <span class="entry-date">{{ pub.release_date }}</span>{% endif %}</div>
   {% endif %}
@@ -127,7 +127,7 @@ h2 {
 <h2>{{ section_title(title_key) }}</h2>
 {% for cert in group %}
 <div class="entry">
-  <div class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</div>
+  <h3 class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</h3>
   {% if cert.issuer or cert.identifier or cert.date %}<div class="entry-location">{{ cert.issuer }}{% if cert.issuer and cert.identifier %}, {% endif %}{{ cert.identifier }}{% if cert.date %}, <span class="entry-date">{{ cert.date }}{% if cert.expiry_date %} - {{ cert.expiry_date }}{% endif %}</span>{% endif %}</div>{% endif %}
 </div>
 {% endfor %}
@@ -140,7 +140,7 @@ h2 {
 <h2>{{ section_title("awards") }}</h2>
 {% for award in awards %}
 <div class="entry">
-  <div class="entry-title">{{ award.title }}</div>
+  <h3 class="entry-title">{{ award.title }}</h3>
   {% if award.awarder or award.date %}<div class="entry-location">{{ award.awarder }}{% if award.awarder and award.date %}, {% endif %}{% if award.date %}<span class="entry-date">{{ award.date }}</span>{% endif %}</div>{% endif %}
   {% if award.summary %}<p>{{ award.summary | md }}</p>{% endif %}
 </div>

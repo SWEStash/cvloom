@@ -21,7 +21,7 @@
 }
 .header h1 { font-size: 22pt; color: var(--accent); margin-bottom: 0.4em; font-weight: 900; }
 .header .headline { font-size: 12pt; color: var(--text); margin-bottom: 6px; }
-.contact-line { font-size: 9pt; color: var(--muted); }
+.contact-line { font-size: 9.5pt; color: var(--muted); }
 /* `white-space: normal` is required: the fields are `nowrap` below and Jinja
    leaves no whitespace between the spans, so this pseudo-element carries every
    soft wrap opportunity on the line. See docs/reference/ats-readiness.md. */
@@ -39,13 +39,13 @@
 .entry.compact { margin-bottom: 4px; }
 .entry-title { font-weight: 700; font-size: 10.5pt; }
 .entry-org { color: var(--accent); font-weight: 700; }
-.entry-meta { color: var(--muted); font-size: 9pt; margin-bottom: 3px; }
+.entry-meta { color: var(--muted); font-size: 10pt; margin-bottom: 3px; }
 
 .skills-list { margin-bottom: 2px; }
 /* A table row, not two inline-blocks: cells state the line relationship outright
    so extractors keep a category with its values. The colon after the label is a
    required separator, not decoration. See docs/reference/ats-readiness.md. */
-.skill-row { display: table; width: 100%; margin-bottom: 3px; font-size: 9.5pt; }
+.skill-row { display: table; width: 100%; margin-bottom: 3px; font-size: 10pt; }
 .skill-category {
   display: table-cell;
   width: 10.5em;
@@ -134,7 +134,7 @@
 <div class="entry">
 {# Date runs inline on the meta line, unlike work/education above: these entries are
    two short lines each. #}
-  <div class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</div>
+  <h3 class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</h3>
   {% if pub.publisher or pub.identifier or pub.release_date %}
   <div class="entry-meta"><span class="entry-org">{{ pub.publisher }}</span>{% if pub.publisher and pub.identifier %} · {% endif %}{{ pub.identifier }}{% if pub.release_date %} · {{ pub.release_date }}{% endif %}</div>
   {% endif %}
@@ -150,7 +150,7 @@
 <h2 class="section-title">{{ section_title(title_key) }}</h2>
 {% for cert in group %}
 <div class="entry compact">
-  <div class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</div>
+  <h3 class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</h3>
   {% if cert.issuer or cert.identifier or cert.date %}
   <div class="entry-meta">{{ cert.issuer }}{% if cert.issuer and cert.identifier %} · {% endif %}{{ cert.identifier }}{% if cert.date %} · {{ cert.date }}{% if cert.expiry_date %} - {{ cert.expiry_date }}{% endif %}{% endif %}</div>
   {% endif %}
@@ -165,7 +165,7 @@
 <h2 class="section-title">{{ section_title("awards") }}</h2>
 {% for award in awards %}
 <div class="entry">
-  <div class="entry-title">{{ award.title }}</div>
+  <h3 class="entry-title">{{ award.title }}</h3>
   {% if award.awarder or award.date %}
   <div class="entry-meta">{{ award.awarder }}{% if award.awarder and award.date %} · {% endif %}{{ award.date }}</div>
   {% endif %}
@@ -204,7 +204,7 @@
 {# The icon fill is a literal: an SVG presentation attribute cannot read a CSS
    variable, and WeasyPrint resolves no CSS against an inline SVG. Keep in step
    with `--muted`. #}
-{% set icon_fill = "#6b7280" %}
+{% set icon_fill = "#4b5563" %}
 <!-- HEADER -->
 <div class="header">
   <h1>{{ contact.name }}</h1>

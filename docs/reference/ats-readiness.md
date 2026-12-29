@@ -15,12 +15,20 @@ An ATS (Workday, Greenhouse, Lever, Taleo, iCIMS, …) does three things:
    skills). Parsing quality depends on the *document*: a real text layer (not a scanned image),
    a single-column layout, standard section headings, standard date formats.
 2. **Indexes and stores** the parsed data.
-3. Lets a recruiter **search, filter, and rank** candidates — usually by keyword overlap
-   against a specific job requisition.
+3. Lets a recruiter **search, filter, and rank** candidates against a specific job requisition,
+   by keyword overlap and, increasingly, by an AI grade.
 
-No ATS emits a "score". The "ATS score" that some tools display is *their own invented
-heuristic* — typically a job-description keyword-match percentage plus a few formatting checks.
-It is a proxy marketed as a measurement.
+That third step has changed. Several products now grade a candidate against a job, among them
+[Workday HiredScore](https://doc.workday.com/hiredscore/en-us/workday-hiredscore/hiredscore-release-notes/2026/august/wednesday--5th-august.html),
+[Oracle](https://docs.oracle.com/en/cloud/saas/talent-management/farqa/evaluate-candidate-applications-using-ai-matching-ratings.html)
+and [Greenhouse](https://support.greenhouse.io/hc/en-us/articles/41396009937307-Talent-Matching),
+and some use an LLM to do it. Where vendors document the path, the grade is computed from the
+*parsed* resume, not from the page. That makes step 1 matter more, not less.
+
+What does not exist is a **universal** ATS score. Those grades belong to one product, one
+employer's configuration and one job. The "ATS score" a resume tool displays is none of them. It
+is *that tool's own invented heuristic*, typically a job-description keyword-match percentage plus
+a few formatting checks: a proxy marketed as a measurement.
 
 ## Why a single universal score would be dishonest
 
@@ -155,6 +163,12 @@ holds. The difference is the denominator: this counts specific words you wrote, 
 ones went missing and under which reader, and it is never averaged into a single figure. There
 is no model of recruiter behaviour in it and no prediction of an outcome.
 
+**It counts words, not structure.** A document can score 100% under every engine and still have
+its bullets detached or its headings upside down. `tests/test_document_structure.py` covers that
+half for the packaged templates, on built PDFs: every bullet stays with its text, every section
+and entry title is a tagged heading, and every section title is larger than the entries under it.
+A template of your own is not covered by it.
+
 ### Non-ASCII content
 
 A glyph can go missing two ways that clean HTML does not prevent: a `/ToUnicode` map that
@@ -200,8 +214,27 @@ template's type size instead of clearing the threshold at one size and missing a
 inter-glyph advance in the PDF. Past roughly `.08em` at heading sizes, extractors read the gaps
 as word breaks: `EDUCATION` comes back as `E D U C AT I O N`. Section headings are the anchors a
 parser segments the document on, so a tracked heading costs its section its label. Every
-template now caps heading tracking at `.06em`, and `tests/test_renderer.py` fails the build
-above `.08em`.
+template keeps heading tracking at or below `.08em`, and `tests/test_renderer.py` fails the
+build above it.
+
+**List markers come back on a line of their own.** WeasyPrint paints a list marker as a run
+separate from the item it introduces, and construction order, pypdf and pdfminer all return it
+as a separate line. So do converters built on them, such as MarkItDown:
+
+```
+•
+
+Led migration of monolith to microservices, reducing deploy time by 60%.
+```
+
+No word is lost, so the recall report says nothing. The bullet in every CV entry is now generated
+text at the start of the item, which all of them read as one line. `list-style-position: inside`
+also fixes the extraction, but it drops the `/LBody` tag and the document then fails PDF/UA.
+
+**A heading smaller than what it heads is not a heading.** Most software ignores PDF tags and
+infers rank from size. `cv/timeline-clean` set its section titles at 9pt over larger entry
+titles, and one PDF-to-Markdown converter ranked every section below the jobs inside it. Section
+titles are now larger than the entry titles under them in every template.
 
 **Right-aligned dates were removed. The date runs inline on the entry's meta line.**
 
@@ -255,7 +288,8 @@ tags; it is what makes the document correct for tag-aware consumers and for acce
 
 Two constraints are enforced by tests:
 
-- Every section title and entry title is a real heading element, not a styled `div`. A
+- Every section title and entry title is a real heading element, not a styled `div`, in every
+  section, and the test counts them. A
   `div.section-title` looks identical on the page and reaches the structure tree as an
   anonymous `/Div`.
 - Every date reads back inside its own entry, under all five engines, on multi-page documents,
@@ -291,9 +325,9 @@ Ratings are derived, not judged. Each template is built and read back with every
 installed engine, and the rating follows from how many of them find a defect:
 
 - **✅ safe** — no engine finds one.
-- **⚠️ caution** — some do and some do not. Readable by most of the market, scrambled by
-  part of it. Minor flags such as alignment artefacts land here.
-- **❌ unsafe** — every engine finds one. Nothing reads it correctly.
+- **⚠️ caution** — some engines do and some do not, or only some content triggers it. Minor
+  flags such as alignment artefacts land here.
+- **❌ unsafe** — every engine finds one, whatever the content. Nothing reads it correctly.
 
 `tests/test_ats_ratings.py` re-derives every rating on each run and fails if a declared
 rating and the measured one disagree, in either direction.
@@ -307,7 +341,7 @@ rating and the measured one disagree, in either direction.
 | `cv/modern-single` | Single column | Clean under all five engines. |
 | `cv/timeline-clean` | Single column + timeline rule | Clean under all five engines. The timeline rule is a CSS border, so it adds no text. |
 | `cv/executive-dark` | Single column, dark header band | Clean under all five engines. The band prints as a filled rectangle, not an image. |
-| `cv/sidebar-compact` | **Two column** | **Interleaves under pdftotext**, and its dates read outside their entry there. Clean under the other four, which is exactly why one extractor is not enough. |
+| `cv/sidebar-compact` | **Two column** | **Can interleave, depending on content.** pdftotext does it on some sidebars that fit one page; all five engines do once the sidebar runs onto a second page beside a longer work history. |
 
 Audited over a tagged corpus: 8 work entries with 0–4 bullets, 15 skill categories with
 labels from 3 to 28 characters, 3 education entries, titles short enough to leave a wide
@@ -406,9 +440,9 @@ job is split from its own bullets.
 
 ## The two-column caveat
 
-`cv/sidebar-compact` extracts with sidebar and main content interleaved line by line: a job
-title, then a contact label, then the employer, then a skill tag. Contact details and skills
-land in the middle of the work-history block. This is the documented failure mode for
+`cv/sidebar-compact` can extract with sidebar content in the middle of the work history: a
+certification between two bullets of the same job, for instance. A sidebar long enough to reach
+page two does this under every engine, because its tail comes before the rest of the main column. This is the documented failure mode for
 two-column resumes generally — it is not a bug in this template so much as what two columns
 *are* once the layout is flattened back to text.
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from cvloom import sections
+from cvloom.config import DEFAULT_PAGE_SIZE
 from cvloom.links import link_username, normalize_url
 from cvloom.models import ResolvedProfile
 from cvloom.sections import highlight_text as _hl
@@ -637,8 +638,22 @@ def _pin_docx_font(doc: object) -> None:
                 del rfonts.attrib[qn(f"w:{themed}")]
 
 
-def export_docx(resolved: ResolvedProfile, output_path: Path) -> None:
-    """Write a .docx file using python-docx (optional dependency)."""
+def _set_docx_page_size(doc: Any, page_size: str) -> None:
+    from docx.shared import Inches, Mm
+
+    width, height = (Inches(8.5), Inches(11)) if page_size == "letter" else (Mm(210), Mm(297))
+    for section in doc.sections:
+        section.page_width, section.page_height = width, height
+
+
+def export_docx(
+    resolved: ResolvedProfile, output_path: Path, page_size: str = DEFAULT_PAGE_SIZE
+) -> None:
+    """Write a .docx file using python-docx (optional dependency).
+
+    *page_size* is ``a4`` or ``letter``. It is always written: python-docx's own
+    template is US Letter, which would not match an A4 PDF from the same project.
+    """
     try:
         import docx
     except ImportError:
@@ -652,6 +667,7 @@ def export_docx(resolved: ResolvedProfile, output_path: Path) -> None:
 
     doc = docx.Document()
     _pin_docx_font(doc)
+    _set_docx_page_size(doc, page_size)
     doc.add_paragraph(contact.get("name", ""), style="Title")
 
     parts = _header_parts(resolved)

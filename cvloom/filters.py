@@ -115,11 +115,15 @@ def icon(name: str, fill: str = "currentColor") -> Markup:
     declaration and a ``fill`` declaration are all ignored and the path paints
     black — so a template on a dark ground passes its colour here rather than
     styling ``.contact-icon``.
+
+    The blank ``<title>`` is the mark's PDF alternate text. WeasyPrint tags every SVG
+    as a figure and PDF/UA rejects a figure with none, but the mark is decoration: a
+    worded title would make a screen reader announce the field twice.
     """
     paths = Markup("").join(Markup('<path d="{}"/>').format(d) for d in icons.ICON_PATHS[name])
     return Markup(
         '<svg class="contact-icon contact-icon-{}" viewBox="0 0 16 16" fill="{}"'
-        ' aria-hidden="true" focusable="false">{}</svg>'
+        ' aria-hidden="true" focusable="false"><title>&nbsp;</title>{}</svg>'
     ).format(name, fill, paths)
 
 

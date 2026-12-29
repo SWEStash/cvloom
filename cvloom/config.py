@@ -21,6 +21,7 @@ from cvloom import schema
 CONFIG_FILENAME = "cvloom.yaml"
 
 DEFAULT_LOCALE = "en"
+DEFAULT_PAGE_SIZE = "a4"
 
 
 class ConfigError(Exception):
@@ -82,11 +83,16 @@ class PdfConfig:
     a tagged PDF either way, since :func:`~cvloom.builder._render_pdf` passes
     ``pdf_tags=True`` unconditionally.
 
-    Deliberately not a per-profile setting: a profile says how one variant of the
-    document is *tailored*, and conformance is a property of the document itself.
+    ``page_size`` is ``a4`` or ``letter``, and the DOCX export follows it too. It is
+    not derived from ``locale``: English and Spanish are each written in countries
+    that use A4 and in countries that use US Letter.
+
+    Deliberately not per-profile settings: a profile says how one variant of the
+    document is *tailored*, and these are properties of the document itself.
     """
 
     variant: str | None = None
+    page_size: str = DEFAULT_PAGE_SIZE
 
 
 @dataclass(frozen=True)
@@ -145,5 +151,8 @@ def load_project_config(root: Path) -> ProjectConfig:
     return ProjectConfig(
         locale=raw.get("locale", DEFAULT_LOCALE),
         ai=AIConfig(base_url=ai_block.get("base_url"), model=ai_block.get("model")),
-        pdf=PdfConfig(variant=pdf_block.get("variant")),
+        pdf=PdfConfig(
+            variant=pdf_block.get("variant"),
+            page_size=pdf_block.get("page_size", DEFAULT_PAGE_SIZE),
+        ),
     )

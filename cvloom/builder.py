@@ -243,15 +243,15 @@ def project_locale(root: Path) -> tuple[LocalePack, list[str]]:
     return pack, list(warnings)
 
 
-def project_pdf_variant(root: Path) -> str | None:
-    """The PDF conformance variant ``cvloom.yaml`` declares, or ``None``.
+def project_pdf(root: Path) -> config.PdfConfig:
+    """The ``pdf:`` block of ``cvloom.yaml``: conformance variant and page size.
 
     Separate from :func:`project_locale` rather than returned alongside it: three
     callers depend on that function's current signature and none of them renders
     a PDF, so widening its return type would change all three to serve none. The
     cost is parsing a small YAML file twice per build.
     """
-    return _project_config(root).pdf.variant
+    return _project_config(root).pdf
 
 
 def build_project(
@@ -273,6 +273,7 @@ def build_project(
     one.
     """
     pack, locale_warnings = project_locale(root)
+    pdf = project_pdf(root)
     return build(
         data_dir=root / "data",
         private_dir=root / "private",
@@ -285,7 +286,8 @@ def build_project(
         skip_pdf=skip_pdf,
         locale=pack,
         locale_warnings=locale_warnings,
-        pdf_variant=project_pdf_variant(root),
+        pdf_variant=pdf.variant,
+        page_size=pdf.page_size,
     )
 
 
@@ -333,11 +335,12 @@ def build(
     locale: LocalePack | None = None,
     locale_warnings: list[str] | None = None,
     pdf_variant: str | None = None,
+    page_size: str = config.DEFAULT_PAGE_SIZE,
 ) -> BuildResult:
     """Full build pipeline for one profile. Returns structured result.
 
-    ``pdf_variant`` stays an argument rather than a lookup for the same reason
-    ``locale`` does: this function takes a project's settings, it does not go
+    ``pdf_variant`` and ``page_size`` stay arguments rather than lookups for the
+    same reason ``locale`` does: this function takes a project's settings, it does not go
     and find them. :func:`build_project` is the entry point that knows the root.
     """
     resolved = resolve(
@@ -372,6 +375,8 @@ def build(
         "show_durations": resolved.show_durations,
         "job_context": job_context,
         "public": public,
+        # Read by the base template's `@page` rule.
+        "page_size": page_size,
         # Formatted from the pack, not `strftime("%B")`, which reads the C locale
         # and so dates a Spanish letter in English.
         "today": resolved.locale.format_date(date.today()),

@@ -1,5 +1,7 @@
 """Tests for Jinja2 custom filters."""
 
+import re
+
 import jinja2
 import pytest
 
@@ -148,7 +150,9 @@ def test_link_icon_puts_no_text_in_the_pdf_layer():
     part of the address next to it. A path is geometry and contributes nothing.
     """
     svg = str(link_icon({"label": "GitHub", "url": "https://github.com/jane"}))
-    assert "<title" not in svg
+    # Blank, but present: it is the figure's alternate text, which PDF/UA requires.
+    # It reaches the structure tree and never the page.
+    assert re.findall(r"<title>(.*?)</title>", svg) == ["&nbsp;"]
     assert "<text" not in svg
 
 
