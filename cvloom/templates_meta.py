@@ -133,6 +133,7 @@ def info_for(template_name: str) -> TemplateInfo | None:
 
     A project can point `template:` at a file of its own under `templates/`, and
     cvloom has no way to rate one it has never rendered. None means "unknown",
-    which is reported as such rather than assumed safe.
+    which is reported as such rather than assumed safe. Goes by name alone: a caller
+    that knows the project checks ``renderer.is_packaged`` first.
     """
     return TEMPLATES.get(template_name.removesuffix(".html.j2"))

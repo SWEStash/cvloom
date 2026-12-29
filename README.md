@@ -130,7 +130,8 @@ survives that, measured with five different extraction methods.
 
 There are also two cover letters (`cover-letter/standard`, `cover-letter/brief`) and a one-page
 project summary (`project-summary/card`). `cvloom list-templates` prints the details, and
-`cvloom build` warns when a CV template is not rated safe.
+`cvloom build` warns when a CV template is not rated safe. To add your own, save it in the project's
+`templates/` directory: see [Custom templates](docs/dev/custom-templates.md).
 
 ## AI commands (optional)
 
@@ -190,7 +191,7 @@ my-cv/
 ├── profiles/            # one file per CV version, committed
 ├── private/             # contact details and cover letters, gitignored
 ├── dist/                # build output, gitignored
-├── templates/           # not read by the CLI yet
+├── templates/           # your own templates (optional)
 └── .github/workflows/   # publish-cv.yml, for GitHub Pages
 ```
 

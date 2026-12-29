@@ -109,13 +109,14 @@ def _warn_if_not_a_job_posting(jd_text: str, jd_path: str, locale_code: str) -> 
     )
 
 
-def _warn_template_parse_risk(template_name: str) -> None:
+def _warn_template_parse_risk(resolved: ResolvedProfile) -> None:
     """Warn at build time when the chosen layout does not survive extraction.
 
     Fires on `build`, not only `list-templates`: the failure is invisible in the
     rendered PDF and only appears in the text layer an ATS reads.
     """
-    meta = templates_meta.info_for(template_name)
+    template_name = resolved.template_name
+    meta = templates_meta.info_for(template_name) if resolved.template_is_packaged else None
     if meta is None or meta.ats == templates_meta.ATS_SAFE:
         return
     label = (

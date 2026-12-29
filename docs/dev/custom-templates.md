@@ -4,8 +4,7 @@
 
 cvloom's templates are Jinja2 HTML files that extend a shared base. This guide covers writing one of your own.
 
-> **You need a checkout of cvloom.** The CLI loads templates only from the installed package. It
-> does not read the `templates/` directory `cvloom init` creates in your project.
+Save it in your project's `templates/` directory and cvloom finds it by path.
 
 ---
 
@@ -29,24 +28,19 @@ cvloom's templates are Jinja2 HTML files that extend a shared base. This guide c
 
 ## How Template Discovery Works
 
-cvloom loads templates from one directory: `cvloom/templates/` inside the package. A template at
-`cvloom/templates/cv/my-template.html.j2` is called `cv/my-template`.
+cvloom looks for a template in two places, in order:
 
-To add your own, clone the repository and install the tool from the clone in editable mode:
+1. **`templates/` in your project**, for templates of your own
+2. **`cvloom/templates/` in the installed package**, for the built-in ones
 
-```bash
-git clone https://github.com/SWEStash/cvloom
-cd cvloom
-uv tool install --editable .
-```
-
-Save your template as `cvloom/templates/cv/my-template.html.j2`, then check that cvloom sees it:
+A template's name is its path without the extension: `templates/cv/my-template.html.j2` is
+`cv/my-template`. Save yours there, then check that cvloom sees it:
 
 ```bash
-cvloom list-templates      # cv/my-template appears, rated "unrated"
+cvloom list-templates      # run in your project; cv/my-template appears, rated "unrated"
 ```
 
-Use it from any project, in a profile:
+Use it in a profile:
 
 ```yaml
 template: cv/my-template
@@ -57,6 +51,15 @@ Or at build time:
 ```bash
 cvloom build --template cv/my-template
 ```
+
+**Replacing a built-in.** A project template with the same path as a built-in one is used instead of
+it. The same goes for `templates/base.html.j2`, which replaces the base that every template extends.
+cvloom's parsing ratings were measured on its own files, so anything you replace becomes `unrated`,
+and replacing the base unrates every template.
+
+**Limits.** Templates run in Jinja's sandbox, which blocks access to Python internals. A template
+can still make the PDF renderer load files and URLs, so read one before you use it if you did not
+write it.
 
 ---
 
@@ -450,7 +453,7 @@ The Jinja2 environment uses `StrictUndefined`: accessing an undefined variable r
 A complete minimal CV template:
 
 ```jinja2
-{# cvloom/templates/cv/minimal.html.j2 #}
+{# templates/cv/minimal.html.j2 #}
 {% extends "base.html.j2" %}
 
 {# Load a web font #}
@@ -566,7 +569,7 @@ the PDF structure tree as an anonymous `/Div`. `tests/test_extraction_fidelity.p
 kept and labelled rather than fixed. Use one column unless a human is the only reader.
 
 If you add a template to the package, add it to `cvloom/templates_meta.py`: a test fails
-for any packaged `cv/` template without an entry. Until it has one, a template shows as
+for any packaged `cv/` template without an entry. A template of your own shows as
 `unrated` in `cvloom list-templates`, which means "never measured",
 not "safe".
 
@@ -604,7 +607,7 @@ back over that border. `cv/timeline-clean` does exactly this.
 ## Third-Party Template Packages
 
 cvloom does not load templates from other installed packages. To use a template somebody else
-published, copy its `.html.j2` file into a checkout, as in
+published, copy its `.html.j2` file into your project's `templates/`, as in
 [How Template Discovery Works](#how-template-discovery-works).
 
 If you publish one, follow the naming convention in

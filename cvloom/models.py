@@ -46,6 +46,9 @@ class ResolvedProfile:
     exactly as it did before locales existed.
     """
 
+    template_is_packaged: bool = True
+    """False when the project supplies the template, so no built-in rating applies."""
+
 
 @dataclass
 class BuildResult:

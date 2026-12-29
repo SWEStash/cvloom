@@ -6,7 +6,9 @@ import traceback
 from typing import Any
 
 import click
+import jinja2
 import yaml
+from rich.markup import escape
 
 from cvloom import (
     builder,
@@ -14,6 +16,18 @@ from cvloom import (
 from cvloom.cli.shared import (
     _err,
 )
+
+
+def _template_location(exc: jinja2.TemplateError) -> str:
+    """Name the template and line that failed, which Jinja's message leaves out.
+
+    A syntax error carries both; anything raised while rendering only has them in
+    the traceback, where Jinja rewrites frames to point at the template source.
+    """
+    if isinstance(exc, jinja2.TemplateSyntaxError):
+        return f" in {exc.filename or exc.name}, line {exc.lineno}"
+    frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename.endswith(".j2")]
+    return f" in {frames[-1].filename}, line {frames[-1].lineno}" if frames else ""
 
 
 def _friendly(exc: BaseException) -> str:
@@ -33,6 +47,8 @@ def _friendly(exc: BaseException) -> str:
         return f"Permission denied: {exc.filename}"
     if isinstance(exc, yaml.YAMLError):
         return f"Invalid YAML — {exc}"
+    if isinstance(exc, jinja2.TemplateError):
+        return f"Template error{_template_location(exc)}: {exc.message}"
     return f"{type(exc).__name__}: {exc}"
 
 
@@ -61,7 +77,7 @@ class _CvloomCLI(click.Group):
             if ctx.params.get("verbose"):
                 traceback.print_exception(exc)
                 raise SystemExit(1) from None
-            _err.print(f"[bold red]Error:[/bold red] {_friendly(exc)}")
+            _err.print(f"[bold red]Error:[/bold red] {escape(_friendly(exc))}")
             _err.print("[dim]Re-run with --verbose to see the full traceback.[/dim]")
             raise SystemExit(1) from None
 

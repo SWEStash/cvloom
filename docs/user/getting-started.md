@@ -83,7 +83,7 @@ my-cv/
 │   ├── contact.yaml          # Your real name, email, phone
 │   └── cover-letters/        # Generated cover letters
 ├── dist/                     # Build output (gitignored)
-├── templates/                # Not read by the CLI yet; see Custom Templates
+├── templates/                # Your own Jinja2 templates (optional)
 ├── .github/
 │   └── workflows/
 │       └── publish-cv.yml    # GitHub Pages publish workflow
@@ -97,6 +97,7 @@ my-cv/
 | `data/`     | All CV content (PII-free)                | Yes     |
 | `profiles/` | Build configurations                     | Yes     |
 | `private/`  | Contact info, cover letter prose         | No      |
+| `templates/`| Your own Jinja2 templates (optional)     | Yes     |
 | `dist/`     | Generated HTML and PDF output            | No      |
 
 Verify the scaffold worked:
@@ -1032,7 +1033,7 @@ Some things to explore next:
 
 - **Create more profiles** for different roles: each one takes minutes once your base data is complete.
 - **Add more projects** in `data/projects/`: one YAML file per project.
-- **Write a template**: this needs a checkout of cvloom for now. See [Custom Templates](../dev/custom-templates.md).
+- **Write a template**: save it in your project's `templates/` directory. See [Custom Templates](../dev/custom-templates.md).
 - **Automate with CI**: use `--public --skip-pdf` for fast HTML-only builds in GitHub Actions.
 
 ### Reference Documentation

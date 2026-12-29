@@ -72,6 +72,7 @@ def resolve(
     public: bool = False,
     locale: LocalePack | None = None,
     locale_warnings: list[str] | None = None,
+    templates_dir: Path | None = None,
 ) -> ResolvedProfile:
     """Run the pipeline up to rendering: load, filter, overlay, validate.
 
@@ -80,7 +81,8 @@ def resolve(
     *locale* defaults to the ``en`` pack. This function takes three directories
     rather than a project root, so it cannot read ``cvloom.yaml`` itself —
     :func:`resolve_project` resolves the pack and passes it (with any fallback
-    warnings) down, which keeps this function pure.
+    warnings) down, which keeps this function pure. *templates_dir* is searched
+    before the packaged templates.
     """
     pack = locale if locale is not None else locale_mod.default_pack()
 
@@ -97,8 +99,8 @@ def resolve(
 
     template_name = template_override or profile.get("template", "cv/ats-clean")
 
-    if not renderer.template_exists(template_name):
-        available = renderer.list_templates()
+    if not renderer.template_exists(template_name, templates_dir):
+        available = renderer.list_templates(templates_dir)
         raise ResolveError(
             [
                 f"Template '{template_name}' not found. "
@@ -186,6 +188,7 @@ def resolve(
         profile_name=profile_name,
         locale=pack,
         show_durations=show_durations,
+        template_is_packaged=renderer.is_packaged(template_name, templates_dir),
     )
 
 
@@ -213,7 +216,13 @@ def resolve_project(
         public=public,
         locale=pack,
         locale_warnings=locale_warnings,
+        templates_dir=project_templates(root),
     )
+
+
+def project_templates(root: Path) -> Path:
+    """Where a project keeps its own templates. The directory need not exist."""
+    return root / "templates"
 
 
 def _project_config(root: Path) -> config.ProjectConfig:
@@ -266,7 +275,8 @@ def build_project(
 ) -> BuildResult:
     """Build a profile using the conventional project layout under *root*.
 
-    Thin wrapper over :func:`build`; *output_dir* defaults to ``root/"dist"``.
+    Thin wrapper over :func:`build`; *output_dir* defaults to ``root/"dist"``
+    and *templates_dir* to ``root/"templates"``.
     Resolves the project's locale for the same reason :func:`resolve_project`
     does — this is the other entry point that knows the root, and a build that
     skipped it would render with the wrong locale while ``check`` used the right
@@ -282,7 +292,7 @@ def build_project(
         profile_name=profile_name,
         template_override=template_override,
         public=public,
-        templates_dir=templates_dir,
+        templates_dir=templates_dir if templates_dir is not None else project_templates(root),
         skip_pdf=skip_pdf,
         locale=pack,
         locale_warnings=locale_warnings,
@@ -352,6 +362,7 @@ def build(
         public=public,
         locale=locale,
         locale_warnings=locale_warnings,
+        templates_dir=templates_dir,
     )
 
     # Same StrictUndefined contract as the data sections: cover-letter
