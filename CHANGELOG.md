@@ -7,6 +7,18 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.12.0](https://github.com/SWEStash/cvloom/compare/v0.11.0...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* keep document structure in the PDF and support US Letter ([#47](https://github.com/SWEStash/cvloom/issues/47)) ([3340fb6](https://github.com/SWEStash/cvloom/commit/3340fb6a95edae70012557dc0dabf4823a0d9f92)), refs [#46](https://github.com/SWEStash/cvloom/issues/46)
+
+
+### Documentation
+
+* rewrite the README and correct the docs ([#49](https://github.com/SWEStash/cvloom/issues/49)) ([b7f2454](https://github.com/SWEStash/cvloom/commit/b7f245418274bc7eabc1cf0b47720a36a7f4aa1e))
+
 ## [0.11.0](https://github.com/SWEStash/cvloom/compare/v0.10.1...v0.11.0) (2026-08-20)
 
 
