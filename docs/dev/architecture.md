@@ -199,7 +199,7 @@ Note `project` types a *portfolio project entry* (`data/projects/*.yaml`); the p
 
 ### `config.py` — project-level configuration
 
-`cvloom.yaml` at the project root holds settings owned by the project as a whole rather than by one build profile. A profile says how one output variant renders; this says what the project *is*: `locale` (the language it operates in), `ai` (which backend analyses it — never `api_key`, since the file is committed), and `pdf.variant` (a PDF conformance level to declare, absent by default).
+`cvloom.yaml` at the project root holds settings owned by the project as a whole rather than by one build profile. A profile says how one output variant renders; this says what the project *is*: `locale` (the language it operates in), `ai` (which backend analyses it — never `api_key`, since the file is committed), and `pdf` (`page_size`, `a4` or `letter`, which the DOCX export follows too; and `variant`, a PDF conformance level to declare, absent by default).
 
 `load_project_config(root)` returns a frozen `ProjectConfig`. An absent file is not an error — it yields defaults identical to cvloom's behaviour before the file existed. Anything present is validated against `schemas/project-config.json`, which sets `additionalProperties: false` so a typo'd key fails with the file path rather than being ignored. Failures raise `ConfigError`, which `builder` translates into `ResolveError` so callers keep catching one pipeline error type.
 

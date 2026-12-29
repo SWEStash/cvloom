@@ -352,12 +352,12 @@ dash, and that the four design-led ones still do, so drifting either way fails t
 |---|---|---|
 | `--accent` | `#1a56db` | Primary accent color |
 | `--text` | `#111827` | Body text color |
-| `--muted` | `#6b7280` | Secondary/muted text |
+| `--muted` | `#4b5563` | Secondary/muted text |
 | `--border` | `#e5e7eb` | Border color |
 | `--bg` | `#ffffff` | Background color |
 | `--font-body` | `Arial, Helvetica, sans-serif` | Body font stack |
 | `--font-mono` | `"Courier New", monospace` | Monospace font |
-| `--page-width` | `210mm` | Page width for print |
+| `--page-width` | `210mm`, or `8.5in` when the project sets `pdf.page_size: letter` | Page width for print |
 | `--page-padding` | `18mm 16mm` | Page padding for print |
 
 Example:
@@ -384,7 +384,8 @@ Everything visual is yours. You opt into base's guarantees by using the role cla
 | Role class | What base guarantees |
 |---|---|
 | `.entry` | `break-inside: avoid` and `orphans`/`widows` of 2 — an entry is not split across a page break |
-| `.entry-title` on an `<h3>` | Inherited size and bold weight, so the title is a real heading in the PDF structure tree |
+| `.entry-title` | Inherited size and bold weight. Put it on an `<h3>`, so the title is a real heading in the PDF structure tree |
+| `ul` inside `.entry` | A bullet painted as part of the item's text, with a hanging indent. A native list marker comes back from most extractors on a line of its own |
 | `.entry-meta`, `.entry-date`, `.entry-location`, `.entry-sep` | One size and family across the meta line; override `.entry-meta`, never the individual fields |
 | `.contact-line` | Anchors inside it inherit the surrounding colour, so a header on an accent background stays legible |
 | `.skill-level*` | The rendering of whatever `skill_level_bar` emits — you call the filter, base draws the bar |
@@ -532,8 +533,8 @@ WeasyPrint output — see [ATS-readiness](../reference/ats-readiness.md):
 **Cap heading `letter-spacing` at `.08em`.** WeasyPrint writes it as real inter-glyph
 advance, and extractors reinsert a word break past roughly that point: `EDUCATION` comes
 back as `E D U C AT I O N`. Section headings are what a parser segments on, so a tracked
-heading costs its whole section a label. The built-in templates use `.06em`, and
-`tests/test_renderer.py` fails the build above `.08em`.
+heading costs its whole section a label. `tests/test_renderer.py` fails the build above
+`.08em`.
 
 **Do not right-align the date.** It leaves an empty vertical band down the page, which
 poppler and pdfminer read as a column and use to lift dates out of their entries. How wide

@@ -14,17 +14,17 @@
 .header { margin-bottom: 10px; }
 .header h1 { font-size: 18pt; margin-bottom: 0.4em; }
 .header .headline { font-size: 11pt; color: var(--muted); margin-bottom: 4px; }
-.contact-line { font-size: 9pt; color: var(--muted); }
+.contact-line { font-size: 9.5pt; color: var(--muted); }
 .contact-line span + span::before { content: " | "; }
 .entry { margin-bottom: 10px; }
 .entry-title { font-weight: 700; font-size: 10.5pt; }
-.entry-meta { font-size: 9.5pt; margin-bottom: 2px; }
+.entry-meta { font-size: 10pt; margin-bottom: 2px; }
 .entry-org { font-weight: 600; }
 .entry-date, .entry-duration { color: var(--muted); }
 .skills-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
 .skill-row { display: flex; gap: 6px; }
-.skill-category { font-weight: 600; font-size: 9.5pt; }
-.skill-items { font-size: 9.5pt; color: var(--text); }
+.skill-category { font-weight: 600; font-size: 10pt; }
+.skill-items { font-size: 10pt; color: var(--text); }
 {% endblock %}
 
 {# ── Section macros ────────────────────────────────────────────── #}
@@ -105,7 +105,7 @@
 <h2>{{ section_title("publications") }}</h2>
 {% for pub in publications %}
 <div class="entry">
-  <div class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</div>
+  <h3 class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</h3>
   {% if pub.publisher or pub.identifier or pub.release_date %}
   <div class="entry-meta">
     {% if pub.publisher %}<span class="entry-org">{{ pub.publisher }}</span>{% endif %}
@@ -125,7 +125,7 @@
 <h2>{{ section_title(title_key) }}</h2>
 {% for cert in group %}
 <div class="entry">
-  <div class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</div>
+  <h3 class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</h3>
   {% if cert.issuer or cert.identifier or cert.date %}
   <div class="entry-meta">
     {% if cert.issuer %}<span class="entry-org">{{ cert.issuer }}</span>{% endif %}
@@ -144,7 +144,7 @@
 <h2>{{ section_title("awards") }}</h2>
 {% for award in awards %}
 <div class="entry">
-  <div class="entry-title">{{ award.title }}</div>
+  <h3 class="entry-title">{{ award.title }}</h3>
   {% if award.awarder or award.date %}
   <div class="entry-meta">
     {% if award.awarder %}<span class="entry-org">{{ award.awarder }}</span>{% endif %}

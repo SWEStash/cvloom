@@ -10,16 +10,18 @@ The rule is mechanical:
 * some engines do, some do not -> caution
 * every engine finds one    -> unsafe
 
+measured over two contents, a short sidebar's worth and a long one. A defect that
+every engine finds in one and none finds in the other depends on what the user
+wrote, so it is `caution` too: `unsafe` means nothing reads it correctly, ever.
+
 so the rating can be derived rather than asserted, and the derived value compared
 with the declared one. A template that quietly improves fails this test as loudly
 as one that regresses, because a rating that is too pessimistic sends users to a
 worse-looking CV for no reason.
 
 The derivation only holds against the *full* engine set: drop one and a defect it
-alone catches disappears, turning `caution` into `safe`. `cv/sidebar-compact` is
-flagged by poppler and nothing else, so an environment without `pdftotext` would
-rate it safe and send users to a template whose columns interleave. Hence the skip
-below rather than a partial measurement.
+alone catches disappears, turning `caution` into `safe`. Hence the skip below rather
+than a partial measurement.
 """
 
 from __future__ import annotations
@@ -40,10 +42,16 @@ _NAME = "Testname Uniquesurname"
 _HEADLINE = "Headline Engineer"
 # Distinctive strings for content that lives outside the work history, so that
 # content landing *inside* it is detectable.
-_ELSEWHERE = ("SKILLONE", "SIDEMAIL", "SIDELOC")
+_CERTIFICATES = 8
+_ELSEWHERE = (
+    "SKILLONE",
+    "SIDEMAIL",
+    "SIDELOC",
+    *(f"SIDECERT{i}" for i in range(_CERTIFICATES)),
+)
 
 
-def _write_project(root: Path) -> None:
+def _write_project(root: Path, *, long_sidebar: bool) -> None:
     for name in ("data", "private", "profiles"):
         (root / name).mkdir()
     (root / "private" / "contact.yaml").write_text(
@@ -59,6 +67,19 @@ def _write_project(root: Path) -> None:
     (root / "data" / "education.yaml").write_text(
         '- institution: "SCH"\n  degree: "DEG"\n  start_date: "2004"\n  end_date: "2008"\n'
     )
+    if long_sidebar:
+        # Enough to run a sidebar onto page two, where its tail is painted before the
+        # rest of the work history. A short one gives the columns nothing to
+        # interleave, and rates a two-column template safe because of the fixture.
+        (root / "data" / "certifications.yaml").write_text(
+            "".join(
+                f'- name: "SIDECERT{i}"\n  issuer: "Some Issuer"\n  date: "2020-01"\n'
+                for i in range(_CERTIFICATES)
+            )
+        )
+        with (root / "data" / "skills.yaml").open("a") as f:
+            for i in range(4):
+                f.write(f'- category: "Group{i}"\n  items: ["Kubernetes", "PostgreSQL", "Go"]\n')
     # Short titles and short bullets: the worst case, because they leave the
     # widest empty bands for a column detector to find.
     (root / "data" / "work.yaml").write_text(
@@ -104,12 +125,12 @@ def _defects(text: str) -> list[str]:
     return found
 
 
-def _measured_rating(pdf: Path) -> tuple[str, dict[str, list[str]]]:
-    per_engine = {e: _defects(extract_mod.extract(pdf, e).text) for e in _ENGINES}
-    flagged = sum(1 for defects in per_engine.values() if defects)
-    if flagged == 0:
+def _measured_rating(pdfs: list[Path]) -> tuple[str, dict[str, list[list[str]]]]:
+    per_engine = {e: [_defects(extract_mod.extract(pdf, e).text) for pdf in pdfs] for e in _ENGINES}
+    flags = [bool(defects) for per_pdf in per_engine.values() for defects in per_pdf]
+    if not any(flags):
         rating = templates_meta.ATS_SAFE
-    elif flagged == len(_ENGINES):
+    elif all(flags):
         rating = templates_meta.ATS_UNSAFE
     else:
         rating = templates_meta.ATS_CAUTION
@@ -127,16 +148,19 @@ def _measured_rating(pdf: Path) -> tuple[str, dict[str, list[str]]]:
 def test_declared_rating_matches_measurement(
     tmp_path_factory: pytest.TempPathFactory, template: str
 ) -> None:
-    root = tmp_path_factory.mktemp("rating")
-    _write_project(root)
     slug = template.replace("/", "-")
-    (root / "profiles" / f"{slug}.yaml").write_text(f"template: {template}\n")
-    result = builder.build_project(root, output_dir=root / "dist", profile_name=slug)
-    assert result.pdf_path is not None
+    pdfs = []
+    for long_sidebar in (False, True):
+        root = tmp_path_factory.mktemp("rating")
+        _write_project(root, long_sidebar=long_sidebar)
+        (root / "profiles" / f"{slug}.yaml").write_text(f"template: {template}\n")
+        result = builder.build_project(root, output_dir=root / "dist", profile_name=slug)
+        assert result.pdf_path is not None
+        pdfs.append(result.pdf_path)
 
-    measured, per_engine = _measured_rating(result.pdf_path)
+    measured, per_engine = _measured_rating(pdfs)
     declared = templates_meta.TEMPLATES[template].ats
     assert measured == declared, (
         f"{template} is declared {declared!r} but measures {measured!r}. "
-        f"Per engine: { {k: v for k, v in per_engine.items() if v} }"
+        f"Per engine: { {k: v for k, v in per_engine.items() if any(v)} }"
     )

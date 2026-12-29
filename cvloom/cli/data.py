@@ -8,6 +8,7 @@ import click
 from rich.markup import escape
 
 from cvloom import (
+    builder,
     config,
     export,
     importer,
@@ -62,7 +63,7 @@ def export_cmd(profile: str, fmt: str, output: str | None) -> None:
         _console.print(f"[green]✓[/green] Text → {out_path}")
     elif fmt == "docx":
         out_path = Path(output) if output else root / "dist" / f"{profile}.resume.docx"
-        export.export_docx(resolved, out_path)
+        export.export_docx(resolved, out_path, page_size=builder.project_pdf(root).page_size)
         _console.print(f"[green]✓[/green] DOCX → {out_path}")
 
 

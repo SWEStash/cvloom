@@ -218,7 +218,7 @@ rated safe. See [ATS-readiness](docs/reference/ats-readiness.md) for the measure
 | `cv/modern-single` | 1 | ✅ safe | Lato | Single column, slate rule system, aligned skills column. |
 | `cv/timeline-clean` | 1 | ✅ safe | Inter | Swiss minimal, timeline rule down the experience section. |
 | `cv/executive-dark` | 1 | ✅ safe | Source Sans 3 | Carbon header band, steel accent, title-first entries. |
-| `cv/sidebar-compact` | 2 | ⚠️ caution | Lato | Two-column coloured sidebar. Best-looking for a human; pdftotext interleaves it, the other four engines do not. |
+| `cv/sidebar-compact` | 2 | ⚠️ caution | Lato | Two-column coloured sidebar. Best-looking for a human; its columns can interleave, depending on your content. |
 
 The non-CV templates are unrated — they are not documents an ATS parses:
 

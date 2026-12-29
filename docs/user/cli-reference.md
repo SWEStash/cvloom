@@ -179,9 +179,9 @@ If the profile's template is not rated safe for PDF text extraction, a note is p
 with the specific caveat — see [list-templates](#list-templates):
 
 ```
-Note: cv/sidebar-compact does not parse reliably. The two columns interleave line by line
-when the text layer is extracted: contact details and skills land in the middle of the work
-history. Send it to a person or link it from a portfolio; do not upload it to an ATS portal.
+Note: cv/sidebar-compact does not parse reliably. The two columns can interleave, putting
+sidebar content in the middle of the work history. […] Send it to a person or link it from a
+portfolio; for a portal, upload the DOCX.
 ```
 
 ---
@@ -577,8 +577,14 @@ It holds three settings, all optional: `locale` (the language the project operat
 locale: en
 
 pdf:
+  page_size: letter   # optional; a4 (default) or letter
   variant: pdf/ua-1   # optional; absent = a tagged PDF declaring no conformance level
 ```
+
+`pdf.page_size` is the paper size of every PDF the project builds and of its DOCX export. Set
+`letter` for applications in the US or Canada. It is separate from `locale` because one language
+spans countries that use either size. A project that sets nothing gets A4 for both; before this
+setting existed the DOCX export was always US Letter.
 
 `pdf.variant` declares a PDF conformance level — `pdf/ua-1` for accessibility, or one of
 `pdf/a-2b`, `pdf/a-2u`, `pdf/a-3b`, `pdf/a-3u` for archival. It does **not** make the

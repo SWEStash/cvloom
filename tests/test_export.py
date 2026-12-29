@@ -601,3 +601,21 @@ def test_docx_honours_a_profile_section_title(tmp_path: Path) -> None:
     assert "Professional Experience" in texts
     assert "About" in texts
     assert "Experience" not in texts
+
+
+@pytest.mark.parametrize(
+    "page_size,inches", [(None, (8.27, 11.69)), ("a4", (8.27, 11.69)), ("letter", (8.5, 11.0))]
+)
+def test_export_docx_page_size(
+    tmp_path: Path, page_size: str | None, inches: tuple[float, float]
+) -> None:
+    """python-docx's own default is US Letter, whatever size the PDF beside it is."""
+    docx = pytest.importorskip("docx")
+    out = tmp_path / "cv.docx"
+    if page_size is None:
+        export_docx(_make_resolved(), out)
+    else:
+        export_docx(_make_resolved(), out, page_size=page_size)
+    section = docx.Document(str(out)).sections[0]
+    got = (round(section.page_width.inches, 2), round(section.page_height.inches, 2))
+    assert got == inches

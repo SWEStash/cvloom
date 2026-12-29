@@ -154,3 +154,20 @@ def test_config_is_frozen() -> None:
     cfg = config.ProjectConfig()
     with pytest.raises(Exception):
         cfg.locale = "es"  # type: ignore[misc]
+
+
+def test_page_size_defaults_to_a4(tmp_path: Path) -> None:
+    assert config.load_project_config(tmp_path).pdf.page_size == "a4"
+    _write(tmp_path, "pdf:\n  variant: pdf/ua-1\n")
+    assert config.load_project_config(tmp_path).pdf.page_size == "a4"
+
+
+def test_page_size_is_read(tmp_path: Path) -> None:
+    _write(tmp_path, "pdf:\n  page_size: letter\n")
+    assert config.load_project_config(tmp_path).pdf.page_size == "letter"
+
+
+def test_unsupported_page_size_is_rejected(tmp_path: Path) -> None:
+    _write(tmp_path, "pdf:\n  page_size: a5\n")
+    with pytest.raises(config.ConfigError, match="page_size"):
+        config.load_project_config(tmp_path)

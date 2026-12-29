@@ -4,8 +4,8 @@ A rating is a function of how many of the five extraction engines flag a defect:
 
 ===============  ============================================================
 ``ATS_SAFE``     No engine finds a defect.
-``ATS_CAUTION``  Some engines find a defect, others do not.
-``ATS_UNSAFE``   Every engine finds a defect.
+``ATS_CAUTION``  Some engines find a defect, or only some content triggers one.
+``ATS_UNSAFE``   Every engine finds a defect, whatever the content.
 ===============  ============================================================
 
 ``tests/test_ats_ratings.py`` measures each template and fails if a declared rating
@@ -116,11 +116,11 @@ _INFO = (
         fonts="network",
         summary="Two-column, coloured sidebar. Best-looking of the set for a human.",
         caveat=(
-            "Under pdftotext the two columns interleave: contact details and skills land "
-            "in the middle of the work history, and dates read outside their entry. The "
-            "other four engines read it correctly, so this is a real risk rather than a "
-            "certainty — but pdftotext is the most widely deployed of them. Send it to a "
-            "person or link it from a portfolio; for a portal, upload the DOCX."
+            "The two columns can interleave, putting sidebar content in the middle of the "
+            "work history. Whether they do depends on your content: pdftotext does it on "
+            "some one-page sidebars, and every engine does once the sidebar runs onto a "
+            "second page beside a longer work history. Send it to a person or link it from "
+            "a portfolio; for a portal, upload the DOCX."
         ),
     ),
 )

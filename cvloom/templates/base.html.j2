@@ -1,3 +1,5 @@
+{# Absent when a caller renders a template directly, without a project. #}
+{% set page_size = page_size | default("a4") %}
 <!DOCTYPE html>
 <html lang="{{ locale.html_lang }}">
 <head>
@@ -14,12 +16,12 @@
     :root {
       --accent: #1a56db;
       --text: #111827;
-      --muted: #6b7280;
+      --muted: #4b5563;
       --border: #e5e7eb;
       --bg: #ffffff;
       --font-body: Arial, Helvetica, sans-serif;
       --font-mono: "Courier New", monospace;
-      --page-width: 210mm;
+      --page-width: {{ "8.5in" if page_size == "letter" else "210mm" }};
       --page-padding: 18mm 16mm;
     }
     {% block css_vars %}{% endblock %}
@@ -44,9 +46,17 @@
     ul { padding-left: 1.2em; }
     li { margin-bottom: 2px; }
     p { margin-bottom: 4px; }
+    {# The bullet is generated text at the start of the item, not a list marker.
+       WeasyPrint paints a marker as a run of its own, which most extractors read as
+       a separate line; `list-style-position: inside` avoids that but drops the
+       LBody tag and fails PDF/UA. Scoped to entries so a template's own lists keep
+       their markers. The measurements are in the ATS-readiness reference. #}
+    .entry ul { list-style: none; padding-left: .3em; }
+    .entry li { padding-left: .9em; text-indent: -.9em; }
+    .entry li::before { content: "\2022\00a0"; display: inline-block; width: .9em; text-indent: 0; }
 
     /* ---- Print ---- */
-    @page { size: A4; margin: var(--page-padding); }
+    @page { size: {{ "letter" if page_size == "letter" else "A4" }}; margin: var(--page-padding); }
     @media print {
       body { padding: 0; max-width: none; }
       a { color: inherit; }
@@ -62,7 +72,7 @@
     .entry { orphans: 2; widows: 2; }
 
     /* ---- Entry heading and meta line ---- */
-    h3.entry-title { font-size: inherit; font-weight: 700; }
+    .entry-title { font-size: inherit; font-weight: 700; }
     /* Templates override `.entry-meta`, never the individual fields. */
     .entry-meta { color: var(--muted); }
     .entry-meta .entry-date, .entry-meta .entry-location { font-size: inherit; font-family: inherit; }

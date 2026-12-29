@@ -413,7 +413,7 @@ Profiles live in `profiles/*.yaml`. All keys except `template` are optional.
 | `cv/modern-single` | single column | ✅ safe | Lato | Slate rule system, aligned skills column. |
 | `cv/timeline-clean` | single column | ✅ safe | Inter | Swiss minimal, timeline rule down the experience section. |
 | `cv/executive-dark` | single column | ✅ safe | Source Sans 3 | Carbon header band, steel accent, title-first entries. |
-| `cv/sidebar-compact` | sidebar + main | ⚠️ caution | Lato | Two-column coloured sidebar. Best-looking of the set for a human; pdftotext interleaves it, the other four engines do not. |
+| `cv/sidebar-compact` | sidebar + main | ⚠️ caution | Lato | Two-column coloured sidebar. Best-looking of the set for a human; its columns can interleave, depending on your content. |
 
 Run `cvloom list-templates` for this table plus the caveat behind each ⚠️ and ❌. `build`
 and `check` print the caveat for whichever template you are actually using.
@@ -589,10 +589,13 @@ variant is rendered; this says what the project *is*. The file is committed, and
 is optional — a project without one behaves exactly as it did before the file
 existed.
 
-Two keys:
+Three keys:
 
 ```yaml
 locale: es
+
+pdf:
+  page_size: a4      # or letter
 
 ai:
   base_url: http://localhost:11434/v1
@@ -606,6 +609,9 @@ date, the `--public` placeholder contact, and a cover letter's greeting, sign-of
 and date. It also selects the rules
 `cvloom check` grades by, so a Spanish CV is graded by Spanish heuristics rather
 than English ones applied to Spanish text.
+
+`pdf` sets the paper size of the PDF and DOCX, and can declare a PDF conformance level. See
+the [CLI reference](cli-reference.md#init).
 
 The terminal stays in English by design — `check` reports Spanish findings about
 Spanish prose in English.

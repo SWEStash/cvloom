@@ -33,7 +33,7 @@
   margin-bottom: 6px;
 }
 .contact-line {
-  font-size: 9pt;
+  font-size: 9.5pt;
   color: var(--muted);
   margin-bottom: 4px;
 }
@@ -43,7 +43,7 @@
 
 
 .section-title {
-  font-size: 9pt;
+  font-size: 11.5pt;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -95,7 +95,7 @@
 }
 .timeline-entry .timeline-entry .entry-title { font-weight: 600; font-size: 10.5pt; }
 .timeline-entry .entry-org { color: var(--accent); font-weight: 500; }
-.timeline-entry .entry-meta { color: var(--muted); font-size: 9pt; margin-bottom: 3px; }
+.timeline-entry .entry-meta { color: var(--muted); font-size: 10pt; margin-bottom: 3px; }
 
 /* Skills. The 1fr-1fr grid of flex rows this replaces let every label be its own
    width, so the values restarted at a different x on each row and in both columns
@@ -104,7 +104,7 @@
 /* A table row, not two inline-blocks: cells state the line relationship outright
    so extractors keep a category with its values. The colon after the label is a
    required separator, not decoration. See docs/reference/ats-readiness.md. */
-.skill-row { display: table; width: 100%; margin-bottom: 3px; font-size: 9pt; }
+.skill-row { display: table; width: 100%; margin-bottom: 3px; font-size: 10pt; }
 .skill-category {
   display: table-cell;
   width: 10.5em;
@@ -121,7 +121,7 @@
    `padding-bottom`, so the plain-entry margin would stack a second gap on it. */
 .entry:not(.timeline-entry) { margin-bottom: 12px; }
 .entry-title { font-weight: 600; font-size: 10.5pt; }
-.entry-date, .entry-duration { color: var(--muted); font-size: 8.5pt; }
+.entry-date, .entry-duration { color: var(--muted); }
 {% endblock %}
 
 {# ── Section macros ────────────────────────────────────────────── #}
@@ -206,7 +206,7 @@
   <div class="entry timeline-entry">
 {# Date runs inline on the meta line, unlike work/education above: these entries are
    two short lines each. #}
-    <div class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</div>
+    <h3 class="entry-title">{% if pub.url %}<a href="{{ pub.url }}">{{ pub.name }}</a>{% else %}{{ pub.name }}{% endif %}</h3>
     {% if pub.publisher or pub.identifier or pub.release_date %}
     <div class="entry-meta"><span class="entry-org">{{ pub.publisher }}</span>{% if pub.publisher and pub.identifier %} · {% endif %}{{ pub.identifier }}{% if pub.release_date %} · {{ pub.release_date }}{% endif %}</div>
     {% endif %}
@@ -224,7 +224,7 @@
 <div class="timeline-section">
   {% for cert in group %}
   <div class="entry timeline-entry">
-    <div class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</div>
+    <h3 class="entry-title">{% if cert.url %}<a href="{{ cert.url }}">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}</h3>
     {% if cert.issuer or cert.identifier or cert.date %}
     <div class="entry-meta">{{ cert.issuer }}{% if cert.issuer and cert.identifier %} · {% endif %}{{ cert.identifier }}{% if cert.date %} · {{ cert.date }}{% if cert.expiry_date %} - {{ cert.expiry_date }}{% endif %}{% endif %}</div>
     {% endif %}
@@ -240,7 +240,7 @@
 <h2 class="section-title">{{ section_title("awards") }}</h2>
 {% for award in awards %}
 <div class="entry">
-  <div class="entry-title">{{ award.title }}</div>
+  <h3 class="entry-title">{{ award.title }}</h3>
   {% if award.awarder or award.date %}
   <div class="entry-meta">{{ award.awarder }}{% if award.awarder and award.date %} · {% endif %}{{ award.date }}</div>
   {% endif %}
@@ -279,7 +279,7 @@
 {# The icon fill is a literal: an SVG presentation attribute cannot read a CSS
    variable, and WeasyPrint resolves no CSS against an inline SVG. Keep in step
    with `--muted`. #}
-{% set icon_fill = "#6b7280" %}
+{% set icon_fill = "#4b5563" %}
 <!-- HEADER -->
 <div class="header">
   <h1>{{ contact.name }}</h1>
@@ -294,6 +294,7 @@
 
 <!-- SUMMARY -->
 {% if basics.summary %}
+<h2 class="section-title">{{ section_title("summary") }}</h2>
 <div class="summary">{{ basics.summary | md }}</div>
 {% endif %}
 

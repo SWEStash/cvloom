@@ -1581,3 +1581,15 @@ def test_ai_suggest_omits_a_null_replacement_rather_than_printing_none(
     assert result.exit_code == 0
     assert "None" not in result.output
     assert "WHYREMOVE" in result.output
+
+
+def test_export_docx_follows_the_project_page_size(
+    project_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    docx = pytest.importorskip("docx")
+    monkeypatch.chdir(project_root)
+    (project_root / "cvloom.yaml").write_text("pdf:\n  page_size: letter\n")
+    out = project_root / "cv.docx"
+    result = CliRunner().invoke(cli, ["export", "--format", "docx", "-o", str(out)])
+    assert result.exit_code == 0, result.output
+    assert docx.Document(str(out)).sections[0].page_width.inches == 8.5
